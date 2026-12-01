@@ -15,11 +15,15 @@ spec:
     - repoURL: https://github.com/kubernetes-sigs/gateway-api.git
       targetRevision: v1.7.0
       path: config/crd/standard
+    - repoURL: https://github.com/traefik/traefik-helm-chart.git
+      targetRevision: v43.0.0
+      path: traefik/crds
     - repoURL: https://traefik.github.io/charts
       chart: traefik
-      targetRevision: 42.4.3
+      targetRevision: 43.0.0
       helm:
         releaseName: traefik
+        skipCrds: true
         valueFiles:
           - $homelab_repo/k8s/bootstrap/traefik/values.yaml
     - repoURL: 'https://github.com/fouadchamoun/infrastructure.git'

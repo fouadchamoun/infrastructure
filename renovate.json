@@ -87,6 +87,17 @@
       ]
     },
     {
+      "description": "Keep the traefik chart and its CRD git source in lockstep.",
+      "groupName": "traefik",
+      "matchManagers": [
+        "argocd"
+      ],
+      "matchDepNames": [
+        "traefik",
+        "https://github.com/traefik/traefik-helm-chart.git"
+      ]
+    },
+    {
       "description": "Tag PRs that update Helm charts so the changelog workflow can run on them",
       "labels": [
         "needs-changelog-workflow"
