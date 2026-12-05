@@ -19,10 +19,9 @@ spec:
         valuesObject:
           storageClass:
             create: true
-            ## Set a provisioner name. If unset, a name will be generated.
-            # provisionerName: rancher.io/local-path
-            name: local-path
             defaultClass: false
+            name: local-path
+            provisionerName: rancher.io/local-path
             ## The default volume type this storage class creates, can be "local" or "hostPath"
             defaultVolumeType: hostPath
             reclaimPolicy: Delete
