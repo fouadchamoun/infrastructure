@@ -65,7 +65,8 @@ jobs:
             -e DIFF_IGNORE='(^|[[:space:]])(app\.kubernetes\.io/version|chart|app|helm\.sh/chart|checksum/[a-z0-9-]+): ' \
             dagandersen/argocd-diff-preview:v0.2.17 \
             --argocd-config-dir /argocd-config \
-            --argocd-chart-version ${{ steps.argocd-version.outputs.base }}
+            --argocd-chart-version ${{ steps.argocd-version.outputs.base }} \
+            --timeout 30
 
       - name: Generate Diff (Argo CD upgrade)
         if: steps.argocd-version.outputs.upgrade == 'true'

@@ -59,6 +59,11 @@ pocket-id-operator:
           storageClass: longhorn
           size: 1Gi
         appUrl: https://auth.homelab.fouad.dev
+        route:
+          enabled: true
+          parentRefs:
+            - name: traefik
+              namespace: traefik
         analyticsDisabled: true
         versionCheckDisabled: true
         timezone: Europe/Paris
