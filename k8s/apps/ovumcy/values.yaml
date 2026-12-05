@@ -2,7 +2,7 @@ TZ: "Europe/Paris"
 
 image:
   repository: ghcr.io/ovumcy/ovumcy-web
-  tag: v2.3.0
+  tag: v2.4.1
 
 workload:
   main:
