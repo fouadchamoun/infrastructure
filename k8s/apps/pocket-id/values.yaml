@@ -59,6 +59,7 @@ pocket-id-operator:
           storageClass: longhorn
           size: 1Gi
         appUrl: https://auth.homelab.fouad.dev
+        internalAppUrl: http://pocket-id.pocket-id:1411
         route:
           enabled: true
           parentRefs:
@@ -110,11 +111,25 @@ pocket-id-operator:
               - name: fouad
 
     # PocketIDOIDCClient resources.
-    oidcClients: []
-      # - name: grafana
-      #   spec:
-      #     callbackUrls:
-      #       - https://grafana.example.com/login/generic_oauth
-      #     pkceEnabled: true
-      #     allowedUserGroups:
-      #       - name: admins
+    oidcClients:
+      - name: grafana
+        spec:
+          description: Grafana dashboards
+          callbackUrls:
+            - https://grafana.homelab.fouad.dev/login/generic_oauth
+          pkceEnabled: true
+          allowedUserGroups:
+            - name: admins
+          secret:
+            keys:
+              clientID: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
+              clientSecret: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
+              authorizationUrl: GF_AUTH_GENERIC_OAUTH_AUTH_URL
+              # tokenUrl: GF_AUTH_GENERIC_OAUTH_TOKEN_URL
+              # userinfoUrl: GF_AUTH_GENERIC_OAUTH_API_URL
+              endSessionUrl: GF_AUTH_SIGNOUT_REDIRECT_URL
+            additionalAnnotations:
+              reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+              reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "monitoring"
+              reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+              reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "monitoring"

@@ -88,17 +88,33 @@ spec:
         grafana:
           defaultDashboardsTimezone: Europe/Paris
           # Use an existing secret for the admin user.
-          admin:
-            ## Name of the secret. Can be templated.
-            existingSecret: "grafana"
           ingress:
               enabled: true
               ingressClassName: traefik
               hosts:
                 - grafana.homelab.fouad.dev
+          envFromSecret: grafana-oidc-credentials
+          env:
+            GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+            GF_AUTH_GENERIC_OAUTH_TOKEN_URL: http://pocket-id.pocket-id:1411/api/oidc/token
+            GF_AUTH_GENERIC_OAUTH_API_URL: http://pocket-id.pocket-id:1411/api/oidc/userinfo
           grafana.ini:
+            server:
+              root_url: https://grafana.homelab.fouad.dev/
             feature_toggles:
               grafanaAdvisor: true
+            auth:
+              disable_login_form: true
+            auth.basic:
+              enabled: false
+            auth.generic_oauth:
+              name: Pocket ID
+              enabled: true
+              allow_sign_up: true
+              auto_login: false
+              use_pkce: true
+              scopes: "openid profile email groups"
+              role_attribute_path: contains(groups[*], 'admins') && 'Admin' || 'Viewer'
           dashboardProviders:
             dashboardproviders.yaml:
               apiVersion: 1
@@ -213,21 +229,6 @@ spec:
         ## If dict, keys are ignored and only values are used.
         ## Items contained within extraObjects can be defined as dict or string and are passed through tpl.
         extraManifests:
-          - apiVersion: external-secrets.io/v1
-            kind: ExternalSecret
-            metadata:
-              name: grafana
-              namespace: monitoring
-            spec:
-              secretStoreRef:
-                kind: ClusterSecretStore
-                name: scw-sm
-              target:
-                name: grafana
-              refreshInterval: 1h
-              dataFrom:
-                - extract:
-                    key: path:/kube-prometheus-stack/grafana
           - apiVersion: external-secrets.io/v1
             kind: ExternalSecret
             metadata:
