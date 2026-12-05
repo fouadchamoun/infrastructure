@@ -2,12 +2,17 @@ name: Argo CD Diff Preview
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     branches:
       - main
     paths:
       - "k8s/apps/**"
       - "k8s/bootstrap/**"
       - "k8s/charts/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   argocd-diff-preview:
@@ -16,6 +21,8 @@ jobs:
       contents: read
       pull-requests: write
 
+    if: github.event.action != 'closed'
+    
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
