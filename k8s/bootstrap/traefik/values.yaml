@@ -6,7 +6,18 @@ providers:
   kubernetesIngress:
     enabled: true
   kubernetesGateway:
-    enabled: false
+    enabled: true
+
+gateway:
+  name: traefik
+  listeners:
+    websecure:
+      port: 443
+      protocol: HTTPS
+      namespacePolicy:
+        from: All
+      certificateRefs:
+        - name: wildcard-fouad-dev-tls
 
 service:
   enabled: true
