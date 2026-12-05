@@ -11,6 +11,10 @@ providers:
 gateway:
   name: traefik
   listeners:
+    web:
+      port: 80
+      namespacePolicy:
+        from: All
     websecure:
       port: 443
       protocol: HTTPS
