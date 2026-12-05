@@ -56,7 +56,8 @@ resource "argocd_project" "cluster_bootstrap" {
       "ghcr.io/deliveryhero/helm-charts",
       "https://kubernetes-sigs.github.io/descheduler",
       "https://cloudnative-pg.github.io/charts",
-      "ghcr.io/home-operations/charts"
+      "ghcr.io/home-operations/charts",
+      "ghcr.io/emberstack/helm-charts"
     ]
 
     cluster_resource_whitelist {
@@ -87,6 +88,10 @@ resource "argocd_project" "cluster_bootstrap" {
     destination {
       server    = "https://kubernetes.default.svc"
       namespace = "external-secrets"
+    }
+    destination {
+      server    = "https://kubernetes.default.svc"
+      namespace = "reflector"
     }
     destination {
       server    = "https://kubernetes.default.svc"
