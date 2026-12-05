@@ -48,6 +48,8 @@ resource "argocd_project" "cluster_bootstrap" {
       "ghcr.io/rancher/local-path-provisioner/charts",
       "quay.io/jetstack/charts",
       "https://charts.external-secrets.io",
+      "https://github.com/kubernetes-sigs/gateway-api.git",
+      "https://github.com/traefik/traefik-helm-chart.git",
       "https://traefik.github.io/charts",
       "ghcr.io/kite-org/charts",
       "ghcr.io/prometheus-community/charts",
