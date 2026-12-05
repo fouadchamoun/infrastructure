@@ -1,0 +1,10 @@
+---
+apiVersion: v2
+type: application
+name: pocket-id
+version: 0.1.0
+
+dependencies:
+  - name: pocket-id-operator
+    repository: oci://ghcr.io/aclerici38/charts
+    version: 0.16.3
