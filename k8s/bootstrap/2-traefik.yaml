@@ -16,7 +16,7 @@ spec:
       targetRevision: v1.7.0
       path: config/crd/standard
     - repoURL: https://github.com/traefik/traefik-helm-chart.git
-      targetRevision: v43.0.0
+      targetRevision: v43.0.1
       path: traefik/crds
     - repoURL: https://traefik.github.io/charts
       chart: traefik
