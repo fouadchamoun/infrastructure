@@ -96,9 +96,25 @@ spec:
               ingressClassName: traefik
               hosts:
                 - grafana.homelab.fouad.dev
+          # Load the OIDC client credentials mirrored into this namespace by
+          # the pocket-id-operator (via reflector) as GF_* config overrides.
+          # All keys in the grafana-oidc-credentials secret are already named
+          # GF_AUTH_GENERIC_OAUTH_* / GF_AUTH_SIGNOUT_REDIRECT_URL.
+          envFromSecret: grafana-oidc-credentials
           grafana.ini:
+            server:
+              root_url: https://grafana.homelab.fouad.dev/
             feature_toggles:
               grafanaAdvisor: true
+            auth.generic_oauth:
+              name: Pocket ID
+              enabled: true
+              allow_sign_up: false
+              auto_login: false
+              scopes: "openid profile email groups"
+              # Map the Pocket-ID "admins" group to Grafana Admin, everyone
+              # else gets Viewer.
+              role_attribute_path: contains(groups[*], 'admins') && 'Admin' || 'Viewer'
           dashboardProviders:
             dashboardproviders.yaml:
               apiVersion: 1
