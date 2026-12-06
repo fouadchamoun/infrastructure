@@ -133,3 +133,21 @@ pocket-id-operator:
               reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "monitoring"
               reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
               reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "monitoring"
+
+      - name: argocd
+        spec:
+          description: Argo CD
+          callbackUrls:
+            - https://argocd.homelab.fouad.dev/auth/callback
+            - http://localhost:8085/auth/callback
+          pkceEnabled: true
+          allowedUserGroups:
+            - name: admins
+          secret:
+            keys:
+              clientID: oidc.pocket-id.clientID
+              clientSecret: oidc.pocket-id.clientSecret
+              issuerUrl: oidc.pocket-id.issuerUrl
+            additionalAnnotations:
+              reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+              reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "argocd"
