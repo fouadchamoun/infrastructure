@@ -1,0 +1,67 @@
+TZ: "Europe/Paris"
+
+image:
+  repository: ghcr.io/kikootwo/readmeabook
+  tag: 1.3.0
+
+securityContext:
+  container:
+    readOnlyRootFilesystem: false
+    runAsUser: 1000
+    runAsGroup: 1000
+
+workload:
+  main:
+    type: Deployment
+    replicas: 1
+    podSpec:
+      containers:
+        main:
+          env:
+            PUBLIC_URL: "https://readmeabook.homelab.fouad.dev"
+
+service:
+  main:
+    ports:
+      main:
+        protocol: http
+        port: 3030
+
+ingress:
+  main:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - host: readmeabook.homelab.fouad.dev
+
+persistence:
+  config:
+    enabled: true
+    type: pvc
+    storageClass: longhorn
+    mountPath: /app/config
+    size: 300Mi
+  cache:
+    enabled: true
+    type: pvc
+    storageClass: longhorn
+    mountPath: /app/cache
+    size: 1Gi
+  pgdata:
+    enabled: true
+    type: pvc
+    storageClass: longhorn
+    mountPath: /var/lib/postgresql/data
+    size: 1Gi
+  downloads:
+    enabled: true
+    type: nfs
+    server: "192.168.200.10"
+    path: "/mnt/user/media/"
+    mountPath: /data
+  audiobooks:
+    enabled: true
+    type: nfs
+    server: "192.168.200.10"
+    path: "/mnt/user/audiobooks"
+    mountPath: /media
