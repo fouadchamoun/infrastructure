@@ -27,6 +27,9 @@ data:
         rewrite name radarr-4k.homelab.fouad.dev unraid.home
         rewrite name tautulli.homelab.fouad.dev unraid.home
 
+        # Allow internal services to reach Pocket ID
+        rewrite name auth.homelab.fouad.dev traefik.traefik.svc.cluster.local
+
         kubernetes cluster.local in-addr.arpa ip6.arpa {
           pods insecure
           fallthrough in-addr.arpa ip6.arpa

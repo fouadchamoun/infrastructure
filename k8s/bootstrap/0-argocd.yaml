@@ -35,10 +35,32 @@ spec:
         configs:
           params:
             server.insecure: true
+            controller.diff.server.side: true
           cm:
             kustomize.buildOptions: --enable-helm
+            admin.enabled: false
+            oidc.config: |
+              name: Pocket ID
+              issuer: $argo-cd-oidc-credentials:oidc.pocket-id.issuerUrl
+              clientID: $argo-cd-oidc-credentials:oidc.pocket-id.clientID
+              clientSecret: $argo-cd-oidc-credentials:oidc.pocket-id.clientSecret
+              enablePKCEAuthentication: true
           secrets:
             createSecret: false
+          rbac:
+            # Pocket ID "admins" group -> Argo CD admin
+            policy.csv: |
+              g, admins, role:admin
+        extraObjects:
+          - apiVersion: v1
+            kind: Secret
+            metadata:
+              name: argo-cd-oidc-credentials
+              labels:
+                app.kubernetes.io/part-of: argocd
+              annotations:
+                reflector.v1.k8s.emberstack.com/reflects: "pocket-id/argo-cd-oidc-credentials"
+            type: Opaque
         controller:
           replicas: 3
         repoServer:
