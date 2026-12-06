@@ -1,6 +1,6 @@
 kite:
   fullnameOverride: kite-ng
-  host: kite.homelab.fouad.dev
+  host: "https://kite.homelab.fouad.dev"
   deploymentStrategy:
     type: Recreate
   db:
@@ -10,6 +10,36 @@ kite:
           enabled: true
           storageClass: longhorn
           size: 1Gi
+  config:
+    enabled: true
+    oauth:
+      - name: pocket-id
+        enabled: true
+        issuer: "${KITE_ISSUER_URL}"
+        clientId: "${KITE_CLIENT_ID}"
+        clientSecret: "${KITE_CLIENT_SECRET}"
+        scopes: "openid,profile,email,groups"
+    rbac:
+      roleMapping:
+        - name: admin
+          users: ["admin"]
+          oidcGroups: ["admins"]
+  extraEnvs:
+    - name: KITE_ISSUER_URL
+      valueFrom:
+        secretKeyRef:
+          name: kite-kubernetes-oidc-credentials
+          key: KITE_ISSUER_URL
+    - name: KITE_CLIENT_ID
+      valueFrom:
+        secretKeyRef:
+          name: kite-kubernetes-oidc-credentials
+          key: KITE_CLIENT_ID
+    - name: KITE_CLIENT_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: kite-kubernetes-oidc-credentials
+          key: KITE_CLIENT_SECRET
   ingress:
     enabled: true
     className: traefik

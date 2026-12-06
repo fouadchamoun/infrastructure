@@ -151,3 +151,22 @@ pocket-id-operator:
             additionalAnnotations:
               reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
               reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "argocd"
+
+      - name: kite-kubernetes
+        spec:
+          description: Kite Kubernetes dashboard
+          callbackUrls:
+            - https://kite.homelab.fouad.dev/api/auth/callback
+          pkceEnabled: false
+          allowedUserGroups:
+            - name: admins
+          secret:
+            keys:
+              clientID: KITE_CLIENT_ID
+              clientSecret: KITE_CLIENT_SECRET
+              issuerUrl: KITE_ISSUER_URL
+            additionalAnnotations:
+              reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+              reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "kite-system"
+              reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+              reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "kite-system"
