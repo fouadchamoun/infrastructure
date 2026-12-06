@@ -1,0 +1,11 @@
+---
+apiVersion: v2
+type: application
+name: audiobookshelf
+version: 0.1.0
+
+dependencies:
+  - name: common
+    repository: oci://oci.trueforge.org/truecharts
+    version: 32.9.0
+    alias: ""

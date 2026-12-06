@@ -1,0 +1,64 @@
+image:
+  repository: ghcr.io/advplyr/audiobookshelf
+  tag: 2.38.0
+
+securityContext:
+  container:
+    readOnlyRootFilesystem: false
+    runAsNonRoot: false
+    runAsUser: 0
+    runAsGroup: 0
+
+service:
+  main:
+    ports:
+      main:
+        port: 80
+
+ingress:
+  main:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - host: "{{ .Release.Name }}.homelab.fouad.dev"
+
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          probes:
+            liveness:
+              enabled: false
+            readiness:
+              enabled: false
+            startup:
+              enabled: false
+
+persistence:
+  config:
+    enabled: true
+    type: pvc
+    storageClass: longhorn
+    mountPath: /config
+    size: 1Gi
+  metadata:
+    enabled: true
+    type: pvc
+    storageClass: longhorn
+    mountPath: /metadata
+    size: 1Gi
+  audiobooks:
+    enabled: true
+    type: nfs
+    server: "192.168.200.10"
+    path: "/mnt/user/audiobooks"
+    mountPath: /media
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 750Mi
+  requests:
+    cpu: 50m
+    memory: 125Mi
