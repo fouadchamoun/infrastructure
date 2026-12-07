@@ -59,7 +59,6 @@ pocket-id-operator:
           storageClass: longhorn
           size: 1Gi
         appUrl: https://auth.homelab.fouad.dev
-        internalAppUrl: http://pocket-id.pocket-id:1411
         route:
           enabled: true
           parentRefs:
