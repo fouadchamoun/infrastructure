@@ -169,6 +169,16 @@
       "sourceDirectory": "truecharts/src/content/docs/charts/stable/{{{depName}}}/"
     },
     {
+      "description": "lfnovo/open_notebook images carry no OCI source labels; point Renovate at the GitHub repo for release notes",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "lfnovo/open_notebook"
+      ],
+      "sourceUrl": "https://github.com/lfnovo/open_notebook"
+    },
+    {
       "matchPackageNames": [
         "longhorn"
       ],
