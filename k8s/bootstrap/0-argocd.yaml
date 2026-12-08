@@ -44,6 +44,9 @@ spec:
               issuer: $argo-cd-oidc-credentials:oidc.pocket-id.issuerUrl
               clientID: $argo-cd-oidc-credentials:oidc.pocket-id.clientID
               clientSecret: $argo-cd-oidc-credentials:oidc.pocket-id.clientSecret
+              # The CLI (argocd login --sso) does its own PKCE exchange as a public
+              # client (isPublic OIDC client in Pocket ID) and never sends a secret.
+              cliClientID: argo-cd-cli
               enablePKCEAuthentication: true
           secrets:
             createSecret: false

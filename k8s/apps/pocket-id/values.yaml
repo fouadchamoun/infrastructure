@@ -135,10 +135,9 @@ pocket-id-operator:
 
       - name: argo-cd
         spec:
-          description: Argo CD
+          description: Argo CD (web UI)
           callbackUrls:
             - https://argocd.homelab.fouad.dev/auth/callback
-            - http://localhost:8085/auth/callback
           pkceEnabled: true
           allowedUserGroups:
             - name: admins
@@ -150,6 +149,21 @@ pocket-id-operator:
             additionalAnnotations:
               reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
               reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "argocd"
+
+      # Argo CD CLI (argocd login --sso) acts as a public OAuth2 client: it runs
+      # its own PKCE exchange on localhost and never sends a client secret, so it
+      # needs a public (isPublic) Pocket ID client. Referenced via cliClientID in
+      # k8s/bootstrap/0-argocd.yaml.
+      - name: argo-cd-cli
+        spec:
+          description: Argo CD (cli)
+          clientID: argo-cd-cli
+          callbackUrls:
+            - http://localhost:8085/auth/callback
+          isPublic: true
+          pkceEnabled: true
+          allowedUserGroups:
+            - name: admins
 
       - name: kite-kubernetes
         spec:
