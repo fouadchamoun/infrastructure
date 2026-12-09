@@ -1,0 +1,51 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gha-rs-controller
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: cluster-bootstrap
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: arc-systems
+  sources:
+    - repoURL: ghcr.io/actions/actions-runner-controller-charts
+      chart: gha-runner-scale-set-controller
+      targetRevision: 0.15.1
+      helm:
+        valuesObject:
+          replicaCount: 1
+
+          metrics:
+            controllerManagerAddr: ":8080"
+            listenerAddr: ":8080"
+            listenerEndpoint: "/metrics"
+
+          flags:
+            ## Log level can be set here with one of the following values: "debug", "info", "warn", "error".
+            ## Defaults to "debug".
+            logLevel: "info"
+            ## Log format can be set with one of the following values: "text", "json"
+            ## Defaults to "text"
+            logFormat: "text"
+
+            watchSingleNamespace: arc-runners
+
+            ## When set, liveness and readiness probes are added to the controller pod.
+            healthProbeBindAddress: ":8081"
+
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: false
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - ServerSideApply=true
+      - FailOnSharedResource=true
+

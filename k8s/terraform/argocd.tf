@@ -57,7 +57,8 @@ resource "argocd_project" "cluster_bootstrap" {
       "https://kubernetes-sigs.github.io/descheduler",
       "https://cloudnative-pg.github.io/charts",
       "ghcr.io/home-operations/charts",
-      "ghcr.io/emberstack/helm-charts"
+      "ghcr.io/emberstack/helm-charts",
+      "ghcr.io/actions/actions-runner-controller-charts"
     ]
 
     cluster_resource_whitelist {
@@ -116,6 +117,10 @@ resource "argocd_project" "cluster_bootstrap" {
     destination {
       server    = "https://kubernetes.default.svc"
       namespace = "cnpg-system"
+    }
+    destination {
+      server    = "https://kubernetes.default.svc"
+      namespace = "arc-systems"
     }
   }
 }
