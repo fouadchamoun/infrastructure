@@ -6,7 +6,7 @@ locals {
   # renovate: datasource=github-releases depName=siderolabs/talos
   talos_version = "v1.14.5"
   # renovate: datasource=github-releases depName=kubernetes/kubernetes
-  kubernetes_version = "v1.37.2"
+  kubernetes_version = "v1.37.4"
 
   nodes = {
     controlplane = {
