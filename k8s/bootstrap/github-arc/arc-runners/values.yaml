@@ -1,9 +1,9 @@
 githubConfigUrl: "https://github.com/fouadchamoun/infrastructure"
 githubConfigSecret: github-app-arc-credentials
 
-controllerServiceAccount:
-  namespace: arc-systems
-  name: gha-rs-controller
+# controllerServiceAccount:
+#   namespace: arc-systems
+#   name: gha-rs-controller
 
 ## template is the PodSpec for each runner Pod
 ## For reference: https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/#PodSpec
