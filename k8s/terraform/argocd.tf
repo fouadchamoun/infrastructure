@@ -72,6 +72,10 @@ resource "argocd_project" "cluster_bootstrap" {
     }
     destination {
       server    = "https://kubernetes.default.svc"
+      namespace = "argocd-diff-preview"
+    }
+    destination {
+      server    = "https://kubernetes.default.svc"
       namespace = "kube-system"
     }
     destination {
