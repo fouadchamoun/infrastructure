@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   argocd-diff-preview:
-    runs-on: ubuntu-latest
+    runs-on: argocd-diff-preview
     permissions:
       contents: read
       pull-requests: write
@@ -26,18 +26,48 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: pull-request
+          path: target-branch
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          path: main
+          path: base-branch
+
+      - name: Install yq
+        run: |
+          # renovate: datasource=github-releases depName=mikefarah/yq
+          YQ_VERSION="v4.54.3"
+          sudo curl -fsSL -o /usr/local/bin/yq \
+            "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64"
+          sudo chmod +x /usr/local/bin/yq
+          yq --version
+
+      - name: Install gh
+        run: |
+          # renovate: datasource=github-releases depName=cli/cli
+          GH_VERSION="2.106.1"
+          curl -fsSL \
+            "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" \
+            | sudo tar -xz -C /usr/local --strip-components=1 "gh_${GH_VERSION}_linux_amd64/bin"
+          gh --version
+
+      - name: Install argocd-diff-preview
+        run: |
+          # renovate: datasource=github-releases depName=dag-andersen/argocd-diff-preview
+          ADP_VERSION="v0.2.14"
+          curl -LJO https://github.com/dag-andersen/argocd-diff-preview/releases/download/${ADP_VERSION}/argocd-diff-preview-Linux-x86_64.tar.gz
+          tar -xvf argocd-diff-preview-Linux-x86_64.tar.gz
+          sudo mv argocd-diff-preview /usr/local/bin
+          argocd-diff-preview --version
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
 
       - name: Resolve Argo CD chart versions
         id: argocd-version
         run: |
-          BASE_VERSION=$(yq '. | select(.metadata.name == "argocd") | .spec.source.targetRevision' main/k8s/bootstrap/0-argocd.yaml)
-          TARGET_VERSION=$(yq '. | select(.metadata.name == "argocd") | .spec.source.targetRevision' pull-request/k8s/bootstrap/0-argocd.yaml)
+          BASE_VERSION=$(yq '. | select(.metadata.name == "argocd") | .spec.source.targetRevision' base-branch/k8s/bootstrap/0-argocd.yaml)
+          TARGET_VERSION=$(yq '. | select(.metadata.name == "argocd") | .spec.source.targetRevision' target-branch/k8s/bootstrap/0-argocd.yaml)
           echo "Base chart version:   $BASE_VERSION"
           echo "Target chart version: $TARGET_VERSION"
           echo "base=$BASE_VERSION" >> "$GITHUB_OUTPUT"
@@ -51,22 +81,14 @@ jobs:
       - name: Generate Diff (standard)
         if: steps.argocd-version.outputs.upgrade == 'false'
         run: |
-          # Drop version-stamp label churn (app.kubernetes.io/version, chart, app, helm.sh/chart)
-          # and pod-template checksum annotations.
-          docker run \
-            --network=host \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            -v $(pwd)/main/.github/workflows/assets/argocd:/argocd-config \
-            -v $(pwd)/main:/base-branch \
-            -v $(pwd)/pull-request:/target-branch \
-            -v $(pwd)/output:/output \
-            -e TARGET_BRANCH=refs/pull/${{ github.event.number }}/merge \
-            -e REPO=${{ github.repository }} \
-            -e DIFF_IGNORE='(^|[[:space:]])(app\.kubernetes\.io/version|chart|app|helm\.sh/chart|checksum/[a-z0-9-]+): ' \
-            dagandersen/argocd-diff-preview:v0.2.17 \
-            --argocd-config-dir /argocd-config \
-            --argocd-chart-version ${{ steps.argocd-version.outputs.base }} \
-            --timeout 30
+          argocd-diff-preview \
+            --repo ${{ github.repository }} \
+            --base-branch main \
+            --target-branch refs/pull/${{ github.event.number }}/merge \
+            --diff-ignore '(^|[[:space:]])(app\.kubernetes\.io/version|chart|app|helm\.sh/chart|checksum/[a-z0-9-]+): ' \
+            --argocd-namespace=argocd-diff-preview \
+            --create-cluster=false \
+            --timeout 50
 
       - name: Generate Diff (Argo CD upgrade)
         if: steps.argocd-version.outputs.upgrade == 'true'
