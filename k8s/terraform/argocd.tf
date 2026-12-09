@@ -122,6 +122,10 @@ resource "argocd_project" "cluster_bootstrap" {
       server    = "https://kubernetes.default.svc"
       namespace = "arc-systems"
     }
+    destination {
+      server    = "https://kubernetes.default.svc"
+      namespace = "arc-runners"
+    }
   }
 }
 

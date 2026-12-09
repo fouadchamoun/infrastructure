@@ -49,3 +49,59 @@ spec:
       - ServerSideApply=true
       - FailOnSharedResource=true
 
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gha-runner-scale-sets
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: cluster-bootstrap
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: arc-runners
+  sources:
+    - repoURL: 'https://github.com/fouadchamoun/infrastructure.git'
+      targetRevision: main
+      path: k8s/bootstrap/github-arc/arc-runners/manifests
+      ref: homelab_repo
+
+    - repoURL: ghcr.io/actions/actions-runner-controller-charts
+      chart: gha-runner-scale-set
+      targetRevision: 0.15.1
+      helm:
+        releaseName: default
+        valueFiles:
+          - $homelab_repo/k8s/bootstrap/github-arc/arc-runners/values.yaml
+        valuesObject:
+          maxRunners: 3
+          minRunners: 0
+    
+    - repoURL: ghcr.io/actions/actions-runner-controller-charts
+      chart: gha-runner-scale-set
+      targetRevision: 0.15.1
+      helm:
+        releaseName: argocd-diff-preview
+        valueFiles:
+          - $homelab_repo/k8s/bootstrap/github-arc/arc-runners/values.yaml
+        valuesObject:
+          maxRunners: 3
+          minRunners: 0
+          template:
+            spec:
+              serviceAccountName: arc-runner-argocd-diff-preview
+              automountServiceAccountToken: true
+
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: false
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - ServerSideApply=true
+      - FailOnSharedResource=true
