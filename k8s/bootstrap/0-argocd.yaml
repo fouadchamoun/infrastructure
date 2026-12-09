@@ -75,3 +75,43 @@ spec:
           ingress:
             enabled: true
             ingressClassName: traefik
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd-diff-preview
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: cluster-bootstrap
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      allowEmpty: false
+      selfHeal: true
+    syncOptions:
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - ServerSideApply=true
+      - FailOnSharedResource=true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd-diff-preview
+  source:
+    repoURL: https://argoproj.github.io/argo-helm
+    chart: argo-cd
+    targetRevision: 10.20.2
+    helm:
+      valuesObject:
+        crds:
+          install: false
+        configs:
+          params:
+            server.insecure: true
+            controller.diff.server.side: true
+          cm:
+            kustomize.buildOptions: --enable-helm
+            admin.enabled: false
