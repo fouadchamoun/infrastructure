@@ -5,6 +5,9 @@ controllerServiceAccount:
   namespace: arc-systems
   name: gha-rs-controller
 
+containerMode:
+  type: "dind"
+
 template:
   spec:
     topologySpreadConstraints:
