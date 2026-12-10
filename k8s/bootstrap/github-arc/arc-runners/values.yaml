@@ -5,10 +5,15 @@ controllerServiceAccount:
   namespace: arc-systems
   name: gha-rs-controller
 
-## template is the PodSpec for each runner Pod
-## For reference: https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/#PodSpec
 template:
   spec:
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/component: runner
     containers:
       - name: runner
         image: ghcr.io/actions/actions-runner:2.338.2
