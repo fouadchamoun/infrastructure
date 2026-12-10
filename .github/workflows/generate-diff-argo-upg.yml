@@ -1,0 +1,156 @@
+name: Argo CD Diff Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches:
+      - main
+    paths:
+      - "k8s/bootstrap/0-argocd.yaml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  argocd-diff-preview-argocd-upgrade:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    if: github.event.action != 'closed'
+    
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: target-branch
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: base-branch
+
+      - name: Resolve Argo CD chart versions
+        id: argocd-version
+        run: |
+          BASE_VERSION=$(yq '. | select(.metadata.name == "argocd") | .spec.source.targetRevision' base-branch/k8s/bootstrap/0-argocd.yaml)
+          TARGET_VERSION=$(yq '. | select(.metadata.name == "argocd") | .spec.source.targetRevision' target-branch/k8s/bootstrap/0-argocd.yaml)
+          echo "Base chart version:   $BASE_VERSION"
+          echo "Target chart version: $TARGET_VERSION"
+          echo "base=$BASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "target=$TARGET_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Diff
+        run: |
+          mkdir -p output-base output-target output
+
+          # Run 1: render both branches with the (current) chart version.
+          # We only need the base/ app manifests from this run (main rendered with old Argo CD).
+          # --auto-detect-files-changed=false: without a changed-file list the tool
+          # skips its watch-pattern filtering entirely, so ALL apps render. This PR
+          # only changes 0-argocd.yaml, which would otherwise drop the
+          # git-directories ApplicationSet (watch-pattern: k8s/apps/.*) along with
+          # every app it generates - and rendering all apps is this workflow's goal.
+          docker run \
+            --network=host \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v $(pwd)/base-branch/.github/workflows/assets/argocd:/argocd-config \
+            -v $(pwd)/base-branch:/base-branch \
+            -v $(pwd)/target-branch:/target-branch \
+            -v $(pwd)/output-base:/output \
+            -e TARGET_BRANCH=refs/pull/${{ github.event.number }}/merge \
+            -e REPO=${{ github.repository }} \
+            dagandersen/argocd-diff-preview:v0.2.17 \
+            --argocd-config-dir /argocd-config \
+            --argocd-chart-version ${{ steps.argocd-version.outputs.base }} \
+            --auto-detect-files-changed=false \
+            --output-folder /output \
+            --output-app-manifests
+
+          # Run 2: render both branches with the (new) chart version.
+          # We only need the target/ app manifests from this run (PR rendered with new Argo CD).
+          # Same --auto-detect-files-changed=false as run 1: render ALL apps.
+          docker run \
+            --network=host \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v $(pwd)/base-branch/.github/workflows/assets/argocd:/argocd-config \
+            -v $(pwd)/base-branch:/base-branch \
+            -v $(pwd)/target-branch:/target-branch \
+            -v $(pwd)/output-target:/output \
+            -e TARGET_BRANCH=refs/pull/${{ github.event.number }}/merge \
+            -e REPO=${{ github.repository }} \
+            dagandersen/argocd-diff-preview:v0.2.17 \
+            --argocd-config-dir /argocd-config \
+            --argocd-chart-version ${{ steps.argocd-version.outputs.target }} \
+            --auto-detect-files-changed=false \
+            --output-folder /output \
+            --output-app-manifests
+
+          # Diff per application. Base rendered with old Argo CD  vs  target rendered
+          # with new Argo CD. Each app gets its own <details> section, matching the
+          # original tool's per-app diff layout. Each app's diff is capped at a fixed
+          # number of lines so that every app (even truncated ones) appears in the
+          # comment, rather than a single giant diff pushing later apps out.
+          #
+          # The tool writes the --output-app-manifests files raw and unfiltered, so
+          # the noise filter is applied here instead, before diffing: version-stamp
+          # label churn (app.kubernetes.io/version, chart, app, helm.sh/chart,
+          # checksum/*) plus the cert material the tool hides by default (caBundle,
+          # ca.crt, tls.crt, tls.key) that charts regenerate on every render.
+          DIFF_IGNORE='(^|[[:space:]])(app\.kubernetes\.io/version|chart|app|helm\.sh/chart|checksum/[a-z0-9-]+): |caBundle:|ca\.crt:|tls\.crt:|tls\.key:'
+          MAX_APP_DIFF_LINES=200
+          {
+            echo "# Argo CD Diff Preview (upgrade ${{ steps.argocd-version.outputs.base }} → ${{ steps.argocd-version.outputs.target }})"
+            echo ""
+            echo "> Base branch rendered with chart \`${{ steps.argocd-version.outputs.base }}\`, target branch rendered with chart \`${{ steps.argocd-version.outputs.target }}\`."
+            echo ""
+            for app in $(cd output-base/base && ls); do
+              base_file="output-base/base/$app"
+              target_file="output-target/target/$app"
+              if [ ! -f "$target_file" ]; then
+                # App exists on base but not on target
+                base_lines=$(grep -Ev "$DIFF_IGNORE" "$base_file" | wc -l)
+                echo "<details><summary>$app (_Deleted_)</summary><br>"
+                echo ""
+                printf '```diff\n'
+                grep -Ev "$DIFF_IGNORE" "$base_file" | head -n "$MAX_APP_DIFF_LINES"
+                if [ "$base_lines" -gt "$MAX_APP_DIFF_LINES" ]; then
+                  echo "..."
+                fi
+                printf '```\n'
+                echo "</details>"
+                echo ""
+                continue
+              fi
+              # Filtering before diffing (instead of grepping the diff afterwards)
+              # keeps hunk headers consistent and makes apps whose only changes
+              # are ignored come out empty, so they are skipped entirely - the
+              # same behaviour as the tool's own --diff-ignore.
+              if diff -u --label "base/$app" --label "target/$app" \
+                   <(grep -Ev "$DIFF_IGNORE" "$base_file") \
+                   <(grep -Ev "$DIFF_IGNORE" "$target_file") > "/tmp/diff-$app.txt"; then
+                # App unchanged between renders (after noise filtering) - skip it entirely
+                continue
+              fi
+              app_diff_lines=$(wc -l < "/tmp/diff-$app.txt")
+              echo "<details><summary>$app</summary><br>"
+              echo ""
+              printf '```diff\n'
+              if [ "$app_diff_lines" -le "$MAX_APP_DIFF_LINES" ]; then
+                cat "/tmp/diff-$app.txt"
+              else
+                head -n "$MAX_APP_DIFF_LINES" "/tmp/diff-$app.txt"
+                echo "..."
+              fi
+              printf '```\n'
+              echo "</details>"
+              echo ""
+            done
+          } > output/diff.md
+
+      - name: Post diff as comment
+        run: |
+          gh pr comment ${{ github.event.number }} --repo ${{ github.repository }} --body-file output/diff.md --edit-last --create-if-none
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
