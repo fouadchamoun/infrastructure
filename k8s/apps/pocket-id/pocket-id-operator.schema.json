@@ -4,7 +4,7 @@
   "additionalProperties": false,
   "properties": {
     "pocket-id-operator": {
-      "$ref": "https://raw.githubusercontent.com/aclerici38/pocket-id-operator/refs/tags/v0.16.3/charts/pocket-id-operator/values.schema.json"
+      "$ref": "https://raw.githubusercontent.com/aclerici38/pocket-id-operator/refs/tags/v1.0.0/charts/pocket-id-operator/values.schema.json"
     }
   }
 }

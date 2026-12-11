@@ -78,12 +78,11 @@ pocket-id-operator:
             secretKeyRef:
               name: pocket-id-secrets
               key: encryptionKey
+        uiConfigDisabled: true
         ui:
           appName: Pocket ID
           sessionDuration: 60 # minutes
           homePageUrl: "/settings/account"
-          disableAnimations: false
-          # accentColor: "default"
         userManagement:
           allowUserSignups: disabled
           allowOwnAccountEdit: false
@@ -113,7 +112,7 @@ pocket-id-operator:
     oidcClients:
       - name: grafana
         spec:
-          description: Grafana dashboards
+          notes: Grafana dashboards
           callbackUrls:
             - https://grafana.homelab.fouad.dev/login/generic_oauth
           pkceEnabled: true
@@ -135,7 +134,7 @@ pocket-id-operator:
 
       - name: argo-cd
         spec:
-          description: Argo CD (web UI)
+          notes: Argo CD (web UI)
           callbackUrls:
             - https://argocd.homelab.fouad.dev/auth/callback
           pkceEnabled: true
@@ -156,7 +155,7 @@ pocket-id-operator:
       # k8s/bootstrap/0-argocd.yaml.
       - name: argo-cd-cli
         spec:
-          description: Argo CD (cli)
+          notes: Argo CD (cli)
           clientID: argo-cd-cli
           callbackUrls:
             - http://localhost:8085/auth/callback
@@ -167,7 +166,7 @@ pocket-id-operator:
 
       - name: kite-kubernetes
         spec:
-          description: Kite Kubernetes dashboard
+          notes: Kite Kubernetes dashboard
           callbackUrls:
             - https://kite.homelab.fouad.dev/api/auth/callback
           pkceEnabled: false
