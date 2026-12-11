@@ -3,9 +3,9 @@ libraries:                                      # Library mappings must have a c
     library_name: Movies
     # reapply_overlays: true
     collection_files:
-    - file: config/movies.yml
+    - file: config/libraries/movies.yml
     overlay_files:
-    - file: config/movies.overlays.yml
+    - file: config/libraries/movies.overlays.yml
     - default: streaming
       template_variables:
         originals_only: true
@@ -39,9 +39,9 @@ libraries:                                      # Library mappings must have a c
   movies_4k:
     library_name: Movies - 4K
     # collection_files:
-    # - file: config/movies_4k.yml
+    # - file: config/libraries/movies_4k.yml
     overlay_files:
-    - file: config/movies_4k.overlays.yml
+    - file: config/libraries/movies_4k.overlays.yml
     - default: audio_codec
       template_variables:
         style: compact
@@ -88,7 +88,7 @@ libraries:                                      # Library mappings must have a c
   tv_shows:
     library_name: TV Shows
     collection_files:
-    - file: config/tv_shows.yml
+    - file: config/libraries/tv_shows.yml
     - default: streaming
       template_variables:
         use_separator: false
@@ -104,7 +104,7 @@ libraries:                                      # Library mappings must have a c
         use_crunchyroll: false
         use_youtube: false
     overlay_files:
-    - file: config/tv_shows.overlays.yml
+    - file: config/libraries/tv_shows.overlays.yml
     - default: streaming
       template_variables:
         originals_only: true
