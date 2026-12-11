@@ -1,0 +1,53 @@
+overlays:
+  MP4:
+    plex_all: true
+    filters:
+      filepath.ends: ".mp4"
+    overlay:
+      name: text(MP4)
+      font: fonts/Inter-ExtraBold.ttf
+      font_size: 60
+      back_color: "#00000099"
+      back_radius: 15
+      back_padding: 15
+      horizontal_offset: 30
+      horizontal_align: left
+      vertical_offset: 30
+      vertical_align: bottom
+  
+  # DELETED-SOON:
+  #   plex_search:
+  #     validate: false
+  #     any:
+  #       collection: 
+  #         - Deleted Soon (4K)
+  #   # suppress_overlays:
+  #   #   - 4K-DV-HDR-Plus
+  #   #   - 4K-DV-HDR
+  #   #   - 4K-Plus
+  #   #   - 4K-DV
+  #   #   - 4K-HLG
+  #   #   - 4K-HDR
+  #   #   - 4K
+  #   #   - Dolby-TrueHD-Atmos
+  #   #   - DTS-X
+  #   #   - Dolby-Digital-Plus-Atmos
+  #   #   - Dolby-Atmos
+  #   #   - Dolby-TrueHD
+  #   #   - DTS-HD-MA
+  #   #   - Dolby-Digital-Plus
+  #   overlay:
+  #     queue: queue_top_left
+  #     weight: 9999
+  #     name: text(DELETED SOON)
+  #     font: fonts/Inter-ExtraBold.ttf
+  #     font_color: "#FF1B1C"
+  #     font_size: 60
+  #     back_color: "#00000099"
+  #     back_padding: 10
+  #     back_width: 1000
+  #     back_height: 100
+  #     horizontal_offset: 0
+  #     horizontal_align: center
+  #     vertical_offset: 0
+  #     vertical_align: top

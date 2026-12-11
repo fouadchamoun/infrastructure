@@ -1,0 +1,153 @@
+templates:  
+  holiday:
+    smart_label: release.desc
+    summary: |-
+      A timed collection of <<collection_name>> and other movies that may relate to the holiday.
+      
+      NOTE: this collection will only be around until <<end_date>>.
+    sort_title: +0_2<<collection_name>>
+    schedule: range(<<start_date>>-<<end_date>>)
+    collection_mode: show_items
+    delete_not_scheduled: true
+    visible_home: true
+    visible_shared: true
+
+collections:
+  Films français:
+    test: true
+    sort_title: +0_0<<collection_name>>
+    sync_mode: sync
+    smart_label: release.desc
+    plex_search:
+      all:
+        any:
+          audio_language: 
+            - fr
+            - fr-FR
+          country:
+            - France
+            - Belgium
+    filters:
+        original_language: fr
+    item_metadata_language: fr-FR
+    collection_mode: show_items
+    visible_library: true
+    visible_home: true
+    visible_shared: true
+  
+  Duplicates:
+    sort_title: +0_1<<collection_name>>
+    sync_mode: sync
+    smart_filter:
+      all:
+        duplicate: true
+    collection_mode: show_items
+    visible_library: false
+    visible_home: false
+    visible_shared: false
+  
+  Unmatched:
+    sort_title: +0_2<<collection_name>>
+    sync_mode: sync
+    smart_filter:
+      all:
+        unmatched: true
+    collection_mode: hide_items
+    visible_library: false
+    visible_home: true
+    visible_shared: false
+  
+  # Movies Deleted Soon:
+  #   sort_title: +0_3<<collection_name>>
+  #   sync_mode: sync
+  #   smart_filter:
+  #     validate: false
+  #     any:
+  #       collection: 
+  #         - Deleted Soon (Requests)
+  #         - Deleted Soon (Automated)
+  #   visible_library: true
+  #   visible_home: true
+  #   visible_shared: true
+  
+  # _in_recycle_bin:
+  #   build_collection: false
+  #   sync_mode: append
+  #   plex_all: true
+  #   filters:
+  #     filepath: Movies_Radarr_Recycle_Bin
+  #     filepath.not:
+  #       - Movies_Radarr_Requests
+  #       - Movies_Radarr_Requests_Fr
+  #       - Movies_Radarr_Automated
+  #   item_label: recycle_bin
+
+  _remove_old_trending_from_radarr:
+    build_collection: false
+    sync_mode: append
+    radarr_taglist:
+      - pmm_trending
+    filters:
+      label.not:
+        - Trending Movies
+    item_radarr_tag.remove:
+      - pmm_trending
+    radarr_monitor: false
+
+  _remove_old_popular_from_radarr:
+    build_collection: false
+    sync_mode: append
+    radarr_taglist:
+      - pmm_popular
+    filters:
+      label.not:
+        - Popular Movies
+    item_radarr_tag.remove:
+      - pmm_popular
+    radarr_monitor: false
+
+  Trending Movies:
+    summary: Movies trending across the internet
+    sort_title: +1_2<<collection_name>>
+    sync_mode: sync
+    smart_label: release.desc
+    url_poster: https://theposterdb.com/api/assets/201418
+    tmdb_trending_weekly: 50
+    # filters:
+    #   tmdb_vote_count: 10
+    #   tmdb_vote_average: 6.0
+    # show_filtered: true
+    collection_mode: show_items
+    visible_library: true
+    visible_home: true
+    visible_shared: true
+    radarr_add_missing: true
+    item_radarr_tag: # for existing movies
+      - pmm
+      - pmm_trending
+    radarr_tag: # for added movies
+      - pmm
+      - pmm_trending
+    
+  Popular Movies:
+    summary: Popular Movies across the internet
+    sort_title: +1_3<<collection_name>>
+    sync_mode: sync
+    smart_label: audience_rating.desc
+    collection_mode: show_items
+    url_poster: https://theposterdb.com/api/assets/201417
+    tmdb_popular: 100
+    # filters:
+    #   tmdb_vote_count: 10
+    #   tmdb_vote_average: 6.0
+    # show_filtered: true
+    visible_library: true
+    visible_home: false
+    visible_shared: false
+    radarr_add_missing: true
+    item_radarr_tag: # for existing movies
+      - pmm
+      - pmm_popular
+    radarr_tag: # for added movies
+      - pmm
+      - pmm_popular

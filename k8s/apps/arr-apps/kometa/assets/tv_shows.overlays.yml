@@ -1,0 +1,60 @@
+queues:
+  queue_top_left:
+    settings:
+      overlay_limit: 2
+      dynamic_position:
+        initial_vertical_align: top
+        initial_horizontal_align: left
+        initial_vertical_offset: 45
+        initial_horizontal_offset: 45
+        horizontal_spacing: 245
+        vertical_spacing: 0
+        surround: false
+
+overlays:
+  MULTI-AUDIO-SHOWS:
+    plex_search:
+      all:
+        collection.not: 
+          - Seasons Deleted Soon
+    filters:
+      audio_language.count_gte: 2
+    overlay:
+      name: MULTI-AUDIO-SHOWS
+      pmm: multi_audio
+      queue: queue_top_left
+      weight: 20
+      back_color: "#00000099"
+      back_padding: 25
+      back_radius: 30
+  
+  HDR:
+    plex_search:
+      all:
+        hdr: true
+        collection.not: 
+          - Seasons Deleted Soon
+    overlay:
+      name: HDR
+      pmm: resolution/hdr
+      queue: queue_top_left
+      weight: 10
+      back_color: "#00000099"
+      back_padding: 25
+      back_radius: 30
+  
+  HDR-EPISODES:
+    builder_level: episode
+    plex_search:
+      all:
+        hdr: true
+    overlay:
+      name: HDR-EPISODES
+      pmm: resolution/hdr
+      horizontal_offset: 45
+      horizontal_align: left
+      vertical_offset: 45
+      vertical_align: top
+      back_color: "#00000099"
+      back_padding: 25
+      back_radius: 30

@@ -1,0 +1,266 @@
+libraries:                                      # Library mappings must have a colon (:) placed after them
+  movies:
+    library_name: Movies
+    # reapply_overlays: true
+    collection_files:
+    - file: config/movies.yml
+    overlay_files:
+    - file: config/movies.overlays.yml
+    - default: streaming
+      template_variables:
+        originals_only: true
+        use_hulu: false
+        use_paramount: false
+        use_peacock: false
+        use_itvx: false
+        use_hayu: false
+        use_movistar: false
+        use_atresplayer: false
+        use_crunchyroll: false
+        use_youtube: false
+        horizontal_offset: 45
+        horizontal_align: right
+        vertical_offset: 45
+        vertical_align: bottom
+        back_padding: 15
+    operations:
+      # - delete_collections:
+      #     managed: true
+      #     configured: true
+      #     less: 1
+      # - delete_collections:
+      #     managed: true
+      #     configured: false
+    - delete_collections:
+        managed: false
+        configured: false
+        less: 2
+
+  movies_4k:
+    library_name: Movies - 4K
+    # collection_files:
+    # - file: config/movies_4k.yml
+    overlay_files:
+    - file: config/movies_4k.overlays.yml
+    - default: audio_codec
+      template_variables:
+        style: compact
+        regex_plus_atmos: (?i)(\bDDPA(\b|\d))|((\bdd[p+](\b|\d))(?=.*\batmos(\b|\d)))|((\batmos(\b|\d)))(?=.*\bdd[p+](\b|\d))
+        use_flac: false
+        use_pcm: false
+        use_hra: false
+        use_dtses: false
+        use_dts: false
+        use_digital: false
+        use_aac: false
+        use_mp3: false
+        use_opus: false
+    - default: resolution
+      template_variables:
+        use_1080p: false
+        use_720p: false
+        use_576p: false
+        use_480p: false
+        use_uncut: false
+        use_unrated: false
+        use_special: false
+        use_anniversary: false
+        use_collector: false
+        use_diamond: false
+        use_platinum: false
+        use_final: false
+        use_international: false
+        use_theatrical: false
+        use_ultimate: false
+        use_alternate: false
+        use_coda: false
+        use_criterion: false
+        use_richarddonner: false
+        use_blackchrome: false
+        use_definitive: false
+        use_ulysses: false
+    operations:
+      delete_collections:
+        managed: true
+        configured: false
+      split_duplicates: true
+
+  tv_shows:
+    library_name: TV Shows
+    collection_files:
+    - file: config/tv_shows.yml
+    - default: streaming
+      template_variables:
+        use_separator: false
+        visible_library: true
+        originals_only: true
+        use_hulu: false
+        use_paramount: false
+        use_peacock: false
+        use_itvx: false
+        use_hayu: false
+        use_movistar: false
+        use_atresplayer: false
+        use_crunchyroll: false
+        use_youtube: false
+    overlay_files:
+    - file: config/tv_shows.overlays.yml
+    - default: streaming
+      template_variables:
+        originals_only: true
+        use_hulu: false
+        use_paramount: false
+        use_peacock: false
+        use_itvx: false
+        use_hayu: false
+        use_movistar: false
+        use_atresplayer: false
+        use_crunchyroll: false
+        use_youtube: false
+        horizontal_offset: 45
+        horizontal_align: right
+        vertical_offset: 45
+        vertical_align: bottom
+        back_padding: 15
+    operations:
+      delete_collections:
+        managed: true
+        configured: false
+      split_duplicates: false
+
+  tv_shows_4k:
+    library_name: TV Shows 4K
+    # reset_overlays: plex
+    overlay_files:
+    - default: streaming
+      template_variables:
+        originals_only: true
+        use_hulu: false
+        use_paramount: false
+        use_peacock: false
+        use_itvx: false
+        use_hayu: false
+        use_movistar: false
+        use_atresplayer: false
+        use_crunchyroll: false
+        use_youtube: false
+        horizontal_offset: 45
+        horizontal_align: right
+        vertical_offset: 45
+        vertical_align: bottom
+        back_padding: 15
+    - default: audio_codec
+      template_variables:
+        style: compact
+        regex_plus_atmos: (?i)(\bDDPA(\b|\d))|((\bdd[p+](\b|\d))(?=.*\batmos(\b|\d)))|((\batmos(\b|\d)))(?=.*\bdd[p+](\b|\d))
+        use_flac: false
+        use_pcm: false
+        use_hra: false
+        use_dtses: false
+        use_dts: false
+        use_digital: false
+        use_aac: false
+        use_mp3: false
+        use_opus: false
+    - default: resolution
+      template_variables:
+        use_edition: false
+        use_1080p: false
+        use_720p: false
+        use_576p: false
+        use_480p: false
+
+settings:                                       # Can be individually specified per library as well
+  cache: true
+  cache_expiration: 60
+  create_asset_folders: false
+  dimensional_asset_rename: false
+  show_missing_season_assets: false
+  sync_mode: sync
+  minimum_items: 1
+  delete_below_minimum: true
+  delete_not_scheduled: false
+  run_again_delay: 2
+  missing_only_released: false
+  only_filter_missing: false
+  show_unmanaged: true
+  show_filtered: false
+  show_options: false
+  show_missing: false
+  show_missing_assets: false
+  save_missing: false
+  tvdb_language: eng
+  ignore_ids:
+  ignore_imdb_ids:
+  playlist_sync_to_user: all
+  asset_directory:
+  asset_folders: true
+  asset_depth: 0
+  prioritize_assets: false
+  download_url_assets: false
+  show_missing_episode_assets: false
+  show_asset_not_needed: true
+  default_collection_order:
+  item_refresh_delay: 0
+  show_unconfigured: true
+  playlist_exclude_users:
+  playlist_report: false
+  verify_ssl: true
+  custom_repo:
+  check_nightly: false
+  overlay_artwork_filetype: jpg
+  overlay_artwork_quality:
+
+  run_order:
+  - operations
+  - metadata
+  - collections
+  - overlays
+
+  show_unfiltered: false
+  auto_sort_hubs:
+
+webhooks:                                       # Can be individually specified per library as well
+  run_start: https://hc-ping.com/<<HCPINGTOKEN>>/start
+  changes: https://hc-ping.com/<<HCPINGTOKEN>>/log
+  error: https://hc-ping.com/<<HCPINGTOKEN>>/fail
+  run_end: https://hc-ping.com/<<HCPINGTOKEN>>
+  version:
+  delete:
+
+tmdb:                                           # REQUIRED for the script to run
+  apikey: <<TMDBAPIKEY>>
+  language: en
+  cache_expiration: 60
+  region:
+
+mdblist:
+  apikey: <<MDBLISTAPIKEY>>
+  cache_expiration: 60
+
+plex:                                           # Can be individually specified per library as well; REQUIRED for the script to run
+  url: http://192.168.200.10:32400
+  token: <<PLEXTOKEN>>
+  timeout: 60
+  clean_bundles: false
+  empty_trash: false
+  optimize: false
+  db_cache:
+  verify_ssl:
+
+radarr:                                         # Can be individually specified per library as well
+  url: https://radarr-automated.homelab.fouad.dev
+  token: <<RADARRAUTOMATEDTOKEN>>
+  root_folder_path: /data/Movies_Radarr_Automated
+  monitor: true
+  search: true
+  availability: released
+  quality_profile: DEFAULT
+  add_missing: false
+  add_existing: false
+  upgrade_existing: false
+  ignore_cache: true
+  tag:
+  radarr_path:
+  plex_path:
+  monitor_existing: false
