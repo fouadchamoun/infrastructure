@@ -1,0 +1,40 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pocket-id
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
+spec:
+  project: cluster-bootstrap
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: pocket-id
+  sources:
+    # - repoURL: https://github.com/aclerici38/pocket-id-operator.git
+    #   targetRevision: v1.0.0
+    #   path: charts/pocket-id-operator/crds
+    - repoURL: 'https://github.com/fouadchamoun/infrastructure.git'
+      targetRevision: main
+      path: k8s/bootstrap/pocket-id/manifests
+      ref: homelab_repo
+    - repoURL: ghcr.io/aclerici38/charts
+      chart: pocket-id-operator
+      targetRevision: 1.0.0
+      helm:
+        # skipCrds: true
+        valueFiles:
+          - $homelab_repo/k8s/bootstrap/pocket-id/values.yaml
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - ServerSideApply=true
+      - FailOnSharedResource=true

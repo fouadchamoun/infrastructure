@@ -1,0 +1,188 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/refs/tags/v1.0.0/charts/pocket-id-operator/values.schema.json
+# Operator deployment configuration
+operator:
+  # Leader election is enabled
+  replicas: 1
+
+  timezone: "Europe/Paris"
+
+  # Auto-generate logo URLs for OIDC clients from templates (set to false to make it opt-in per client)
+  autoGenerateLogos: true
+  # URL templates for auto-generated logos, {{name}} is replaced with the client name.
+  defaultLogoUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/{{name}}.webp"
+  defaultDarkLogoUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/{{name}}-dark.webp"
+
+# Operator metrics configuration
+# See https://pocket-id-operator.pages.dev/guides/metrics/
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+  prometheusRule:
+    enabled: true
+  # Setting dashboard.enabled creates a configmap with the dashboard json.
+  # When enabled, the GrafanaDashboard CRD is also created automatically
+  # if the grafana-operator CRD is available on the cluster.
+  # Set grafanaDashboard.enabled to false to explicitly disable it.
+  dashboard:
+    enabled: true
+    grafanaDashboard:
+      enabled: true
+
+# pocket-id-instance subchart
+# Configure your Pocket ID instance, users, groups, and OIDC clients here, then set
+# instance.enabled: true. The deprecated root `instance` block below then steps aside
+# automatically (the existing instance is patched in place, not recreated).
+# Full schema: charts/pocket-id-instance/values.yaml
+pocket-id-instance:
+  # A single PocketIDInstance.
+  instance:
+    # Set to false to manage only users/groups/clients (e.g. the instance lives
+    # in another release or namespace).
+    enabled: true
+
+    # Name of the PocketIDInstance resource. Users/groups/clients in this release
+    # auto-bind to it via a pocketid.internal/instance: <name> label selector.
+    name: pocket-id
+
+    # ServiceMonitor for the instance (requires the instance's spec.metrics.enabled
+    # and the Prometheus Operator's ServiceMonitor CRD).
+    serviceMonitor:
+      enabled: true
+
+    # PocketIDInstance spec. See https://pocket-id-operator.pages.dev/reference/pocketidinstance/ for the full field list.
+    spec:
+      deploymentType: StatefulSet
+      persistence:
+        enabled: true
+        storageClass: longhorn
+        size: 1Gi
+      appUrl: https://auth.homelab.fouad.dev
+      route:
+        enabled: true
+        parentRefs:
+          - name: traefik
+            namespace: traefik
+      analyticsDisabled: true
+      versionCheckDisabled: true
+      timezone: Europe/Paris
+      trustedProxies:
+        enabled: true
+        cidrs:
+          - 10.244.0.0/16
+      metrics:
+        enabled: true
+      encryptionKey:
+        valueFrom:
+          secretKeyRef:
+            name: pocket-id-secrets
+            key: encryptionKey
+      uiConfigDisabled: true
+      ui:
+        appName: Pocket ID
+        sessionDuration: 60 # minutes
+        homePageUrl: "/settings/account"
+      userManagement:
+        allowUserSignups: disabled
+        allowOwnAccountEdit: false
+      webauthn:
+        userVerification: required
+        allowSyncedPasskeys: true
+        authenticatorAttachment: any
+
+  # PocketIDUser resources.
+  users:
+    - name: fouad
+      spec:
+        admin: true
+        userInfoSecretRef:
+          name: fouad-user-info
+
+  # PocketIDUserGroup resources.
+  userGroups:
+    - name: admins
+      spec:
+        friendlyName: Admins
+        users:
+          userRefs:
+            - name: fouad
+
+  # PocketIDOIDCClient resources.
+  oidcClients:
+    - name: grafana
+      spec:
+        notes: Grafana dashboards
+        launchUrl: https://grafana.homelab.fouad.dev
+        callbackUrls:
+          - https://grafana.homelab.fouad.dev/login/generic_oauth
+        pkceEnabled: true
+        allowedUserGroups:
+          - name: admins
+        secret:
+          keys:
+            clientID: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
+            clientSecret: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
+            authorizationUrl: GF_AUTH_GENERIC_OAUTH_AUTH_URL
+            tokenUrl: GF_AUTH_GENERIC_OAUTH_TOKEN_URL
+            userinfoUrl: GF_AUTH_GENERIC_OAUTH_API_URL
+            endSessionUrl: GF_AUTH_SIGNOUT_REDIRECT_URL
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "monitoring"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "monitoring"
+
+    - name: argo-cd
+      spec:
+        notes: Argo CD (web UI)
+        launchUrl: https://argocd.homelab.fouad.dev
+        callbackUrls:
+          - https://argocd.homelab.fouad.dev/auth/callback
+        pkceEnabled: true
+        allowedUserGroups:
+          - name: admins
+        secret:
+          keys:
+            clientID: oidc.pocket-id.clientID
+            clientSecret: oidc.pocket-id.clientSecret
+            issuerUrl: oidc.pocket-id.issuerUrl
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "argocd"
+
+    # Argo CD CLI (argocd login --sso) acts as a public OAuth2 client: it runs
+    # its own PKCE exchange on localhost and never sends a client secret, so it
+    # needs a public (isPublic) Pocket ID client. Referenced via cliClientID in
+    # k8s/bootstrap/0-argocd.yaml.
+    - name: argo-cd-cli
+      spec:
+        notes: Argo CD (cli)
+        clientID: argo-cd-cli
+        callbackUrls:
+          - http://localhost:8085/auth/callback
+        isPublic: true
+        pkceEnabled: true
+        allowedUserGroups:
+          - name: admins
+        logo:
+          nameOverride: argo-cd
+
+    - name: kite-kubernetes
+      spec:
+        notes: Kite Kubernetes dashboard
+        launchUrl: https://kite.homelab.fouad.dev
+        callbackUrls:
+          - https://kite.homelab.fouad.dev/api/auth/callback
+        pkceEnabled: false
+        allowedUserGroups:
+          - name: admins
+        secret:
+          keys:
+            clientID: KITE_CLIENT_ID
+            clientSecret: KITE_CLIENT_SECRET
+            issuerUrl: KITE_ISSUER_URL
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "kite-system"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "kite-system"

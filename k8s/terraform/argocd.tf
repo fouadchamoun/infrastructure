@@ -58,7 +58,9 @@ resource "argocd_project" "cluster_bootstrap" {
       "https://cloudnative-pg.github.io/charts",
       "ghcr.io/home-operations/charts",
       "ghcr.io/emberstack/helm-charts",
-      "ghcr.io/actions/actions-runner-controller-charts"
+      "ghcr.io/actions/actions-runner-controller-charts",
+      "https://github.com/aclerici38/pocket-id-operator.git",
+      "ghcr.io/aclerici38/charts"
     ]
 
     cluster_resource_whitelist {
@@ -105,6 +107,10 @@ resource "argocd_project" "cluster_bootstrap" {
     destination {
       server    = "https://kubernetes.default.svc"
       namespace = "traefik"
+    }
+    destination {
+      server    = "https://kubernetes.default.svc"
+      namespace = "pocket-id"
     }
     destination {
       server    = "https://kubernetes.default.svc"
