@@ -35,42 +35,9 @@ service:
   main:
     enabled: false
 
-configmap:
-  config:
-    enabled: true
-    data:
-      config.yml: |
-        {{ .Files.Get "assets/config.yml" | nindent 2 }}
-  movies:
-    enabled: true
-    data:
-      movies.yml: |
-        {{ .Files.Get "assets/movies.yml" | nindent 2 }}
-  movies-overlays:
-    enabled: true
-    data:
-      movies.overlays.yml: |
-        {{ .Files.Get "assets/movies.overlays.yml" | nindent 2 }}
-  movies-4k:
-    enabled: true
-    data:
-      movies_4k.yml: |
-        {{ .Files.Get "assets/movies_4k.yml" | nindent 2 }}
-  movies-4k-overlays:
-    enabled: true
-    data:
-      movies_4k.overlays.yml: |
-        {{ .Files.Get "assets/movies_4k.overlays.yml" | nindent 2 }}
-  tv-shows:
-    enabled: true
-    data:
-      tv_shows.yml: |
-        {{ .Files.Get "assets/tv_shows.yml" | nindent 2 }}
-  tv-shows-overlays:
-    enabled: true
-    data:
-      tv_shows.overlays.yml: |
-        {{ .Files.Get "assets/tv_shows.overlays.yml" | nindent 2 }}
+configMapsFromFolder:
+  enabled: true
+  basePath: "files/configMaps"
 
 persistence:
   data:
@@ -82,45 +49,16 @@ persistence:
   config:
     enabled: true
     type: configmap
-    objectName: config
+    objectName: "{{ include \"tc.v1.common.lib.chart.names.fullname\" . }}-config"
+    expandObjectName: false
     mountPath: /config/config.yml
     subPath: config.yml
-  movies:
+  libraries:
     enabled: true
     type: configmap
-    objectName: movies
-    mountPath: /config/movies.yml
-    subPath: movies.yml
-  movies-overlays:
-    enabled: true
-    type: configmap
-    objectName: movies-overlays
-    mountPath: /config/movies.overlays.yml
-    subPath: movies.overlays.yml
-  movies-4k:
-    enabled: true
-    type: configmap
-    objectName: movies-4k
-    mountPath: /config/movies_4k.yml
-    subPath: movies_4k.yml
-  movies-4k-overlays:
-    enabled: true
-    type: configmap
-    objectName: movies-4k-overlays
-    mountPath: /config/movies_4k.overlays.yml
-    subPath: movies_4k.overlays.yml
-  tv-shows:
-    enabled: true
-    type: configmap
-    objectName: tv-shows
-    mountPath: /config/tv_shows.yml
-    subPath: tv_shows.yml
-  tv-shows-overlays:
-    enabled: true
-    type: configmap
-    objectName: tv-shows-overlays
-    mountPath: /config/tv_shows.overlays.yml
-    subPath: tv_shows.overlays.yml
+    objectName: "{{ include \"tc.v1.common.lib.chart.names.fullname\" . }}-libraries"
+    expandObjectName: false
+    mountPath: /config/libraries
 
 # resources:
 #   requests:
