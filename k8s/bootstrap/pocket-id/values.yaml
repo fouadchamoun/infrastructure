@@ -80,8 +80,11 @@ pocket-id-instance:
       uiConfigDisabled: true
       ui:
         appName: Pocket ID
-        sessionDuration: 60 # minutes
-        homePageUrl: "/settings/account"
+        sessionDuration: 1440 # 24h
+        homePageUrl: "/settings/apps"
+        appearance:
+          layout: sidebar
+          signInLayout: card
       userManagement:
         allowUserSignups: disabled
         allowOwnAccountEdit: false
