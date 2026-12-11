@@ -1,0 +1,45 @@
+queues:
+  queue_top_left:
+    settings:
+      overlay_limit: 2
+      dynamic_position:
+        initial_vertical_align: top
+        initial_horizontal_align: left
+        initial_vertical_offset: 45
+        initial_horizontal_offset: 45
+        horizontal_spacing: 245
+        vertical_spacing: 0
+        surround: false
+
+
+overlays:
+  MULTI-AUDIO:
+    plex_search:
+      all:
+        collection.not: 
+          - Movies Deleted Soon
+    filters:
+      audio_language.count_gte: 2
+    overlay:
+      name: MULTI-AUDIO
+      pmm: multi_audio
+      queue: queue_top_left
+      weight: 20
+      back_color: "#00000099"
+      back_padding: 25
+      back_radius: 30
+  
+  HDR:
+    plex_search:
+      all:
+        hdr: true
+        collection.not: 
+          - Movies Deleted Soon
+    overlay:
+      name: HDR
+      pmm: resolution/hdr
+      queue: queue_top_left
+      weight: 10
+      back_color: "#00000099"
+      back_padding: 25
+      back_radius: 30

@@ -1,0 +1,14 @@
+collections: 
+  Dolby Vision:
+    sort_title: +0_0<<collection_name>>
+    plex_all: true
+    filters:
+      has_dolby_vision: true
+    sync_mode: sync
+    collection_mode: hide
+    url_poster: https://res.cloudinary.com/dvkkaricb/image/upload/v1641905882/Plex%20Meta%20Manager/Logo_Dolby_Vision_Logo_portrait.jpg
+    visible_library: false
+    visible_home: false
+    visible_shared: false
+
+  

@@ -1,0 +1,25 @@
+collections:
+    Séries françaises:
+        sort_title: +1_<<collection_name>>
+        sync_mode: sync
+        smart_label: release.desc
+        plex_all: true
+        filters:
+            original_language: fr
+        item_metadata_language: fr-FR
+        visible_library: true
+        visible_home: true
+        visible_shared: true
+    
+    Trending Shows:
+        summary: TV shows trending across the internet
+        sort_title: +1_<<collection_name>>
+        sync_mode: sync
+        smart_label: release.desc
+        url_poster: https://theposterdb.com/api/assets/201419
+        tmdb_trending_weekly: 20
+        collection_mode: show_items
+        visible_library: true
+        visible_home: true
+        visible_shared: true
+    
