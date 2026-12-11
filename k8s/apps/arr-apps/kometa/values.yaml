@@ -28,7 +28,7 @@ workload:
                 expandObjectName: false
           envFrom:
             - secretRef:
-                name: "{{ .Release.Name }}-secrets"
+                name: "{{ include \"tc.v1.common.lib.chart.names.fullname\" . }}-secrets"
                 expandObjectName: false
 
 service:
@@ -68,19 +68,13 @@ persistence:
 #     cpu: 500m
 #     memory: 256Mi
 
-extraTpl:
-- |
-  apiVersion: external-secrets.io/v1
-  kind: ExternalSecret
-  metadata:
-    name: "{{ .Release.Name }}-secrets"
-  spec:
+externalSecret:
+  secrets:
+    enabled: true
+    refreshInterval: 1h
     secretStoreRef:
       kind: ClusterSecretStore
       name: scw-sm
-    target:
-      name: "{{ .Release.Name }}-secrets"
-    refreshInterval: 1h
     dataFrom:
-    - extract:
-        key: path:/arr-apps/kometa
+      - extract:
+          key: path:/arr-apps/kometa
