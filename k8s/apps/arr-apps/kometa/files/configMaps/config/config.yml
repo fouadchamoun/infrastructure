@@ -234,9 +234,9 @@ tmdb:                                           # REQUIRED for the script to run
   cache_expiration: 60
   region:
 
-mdblist:
-  apikey: <<MDBLISTAPIKEY>>
-  cache_expiration: 60
+# mdblist:
+#   apikey: <<MDBLISTAPIKEY>>
+#   cache_expiration: 60
 
 plex:                                           # Can be individually specified per library as well; REQUIRED for the script to run
   url: http://192.168.200.10:32400
