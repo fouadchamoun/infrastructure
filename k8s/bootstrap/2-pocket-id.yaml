@@ -22,7 +22,7 @@ spec:
       ref: homelab_repo
     - repoURL: ghcr.io/aclerici38/charts
       chart: pocket-id-operator
-      targetRevision: 1.0.0
+      targetRevision: 1.0.1
       helm:
         # skipCrds: true
         valueFiles:
