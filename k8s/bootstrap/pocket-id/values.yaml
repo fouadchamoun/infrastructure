@@ -10,7 +10,7 @@ operator:
   autoGenerateLogos: true
   # URL templates for auto-generated logos, {{name}} is replaced with the client name.
   defaultLogoUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/{{name}}.webp"
-  defaultDarkLogoUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/{{name}}-dark.webp"
+  defaultDarkLogoUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/{{name}}-light.webp"
 
 # Operator metrics configuration
 # See https://pocket-id-operator.pages.dev/guides/metrics/
