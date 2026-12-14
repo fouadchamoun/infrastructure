@@ -1,0 +1,62 @@
+sonarr:
+  TZ: "Europe/Paris"
+
+  image:
+    repository: ghcr.io/linuxserver/sonarr
+    tag: "4.0.20.3014-ls9"
+  
+  securityContext:
+    container:
+      readOnlyRootFilesystem: false
+      runAsNonRoot: false
+      runAsUser: 0
+      runAsGroup: 0
+      capabilities:
+        disableS6Caps: false
+  
+  ingress:
+    main:
+      enabled: true
+      ingressClassName: traefik
+      hosts:
+        - host: sonarr.homelab.fouad.dev
+  
+  workload:
+    main:
+      podSpec:
+        containers:
+          main:
+            env:
+              SONARR__AUTH__ENABLED: "False"
+              SONARR__AUTH__METHOD: "External"
+              SONARR__AUTH__REQUIRED: "DisabledForLocalAddresses"
+              SONARR__APP__INSTANCENAME: "Sonarr"
+              SONARR__SERVER__ALLOWEDHOSTS: ""
+  
+  persistence:
+    config:
+      type: pvc
+      storageClass: longhorn
+      size: 5Gi
+    media:
+      enabled: true
+      type: nfs
+      server: "192.168.200.10"
+      path: "/mnt/user/media/"
+      mountPath: /data
+  
+  metrics:
+    main:
+      enabled: false
+
+  externalSecret:
+    sonarr:
+      enabled: true
+      expandObjectName: false
+      refreshInterval: 1h
+      secretStoreRef:
+        kind: ClusterSecretStore
+        name: scw-sm
+      dataFrom:
+        - extract:
+            key: path:/arr-apps/sonarr
