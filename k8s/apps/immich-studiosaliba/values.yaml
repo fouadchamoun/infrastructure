@@ -7,6 +7,8 @@ immich:
       enabled: true
       operator:
         pgVersion: 16
+        monitoring:
+          enablePodMonitor: true
     valkey:
       enabled: true
 
