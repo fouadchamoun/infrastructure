@@ -1,0 +1,10 @@
+---
+apiVersion: v2
+type: application
+name: sonarr
+version: 0.1.0
+
+dependencies:
+  - name: sonarr
+    repository: oci://oci.trueforge.org/truecharts
+    version: 29.2.0
