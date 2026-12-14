@@ -7,6 +7,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "2"
     argocd.argoproj.io/compare-options: ServerSideDiff=false
+    argocd-diff-preview/watch-pattern: k8s/bootstrap/pocket-id/.*
 spec:
   project: cluster-bootstrap
   destination:
