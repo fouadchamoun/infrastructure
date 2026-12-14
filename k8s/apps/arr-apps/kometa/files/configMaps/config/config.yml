@@ -18,6 +18,8 @@ libraries:                                      # Library mappings must have a c
         use_atresplayer: false
         use_crunchyroll: false
         use_youtube: false
+        use_discovery: false
+        use_amc: false
         horizontal_offset: 45
         horizontal_align: right
         vertical_offset: 45
@@ -32,9 +34,10 @@ libraries:                                      # Library mappings must have a c
       #     managed: true
       #     configured: false
     - delete_collections:
-        managed: false
+        managed: true
         configured: false
         less: 2
+        ignore_empty_smart_collections: true
 
   movies_4k:
     library_name: Movies - 4K
@@ -83,6 +86,8 @@ libraries:                                      # Library mappings must have a c
       delete_collections:
         managed: true
         configured: false
+        ignore_empty_smart_collections: true
+        less: 2
       split_duplicates: true
 
   tv_shows:
@@ -103,6 +108,8 @@ libraries:                                      # Library mappings must have a c
         use_atresplayer: false
         use_crunchyroll: false
         use_youtube: false
+        use_discovery: false
+        use_amc: false
     overlay_files:
     - file: config/libraries/tv_shows.overlays.yml
     - default: streaming
@@ -117,6 +124,8 @@ libraries:                                      # Library mappings must have a c
         use_atresplayer: false
         use_crunchyroll: false
         use_youtube: false
+        use_discovery: false
+        use_amc: false
         horizontal_offset: 45
         horizontal_align: right
         vertical_offset: 45
@@ -126,6 +135,8 @@ libraries:                                      # Library mappings must have a c
       delete_collections:
         managed: true
         configured: false
+        ignore_empty_smart_collections: true
+        less: 2
       split_duplicates: false
 
   tv_shows_4k:
@@ -144,6 +155,8 @@ libraries:                                      # Library mappings must have a c
         use_atresplayer: false
         use_crunchyroll: false
         use_youtube: false
+        use_discovery: false
+        use_amc: false
         horizontal_offset: 45
         horizontal_align: right
         vertical_offset: 45
@@ -208,8 +221,8 @@ settings:                                       # Can be individually specified 
   verify_ssl: true
   custom_repo:
   check_nightly: false
-  overlay_artwork_filetype: jpg
-  overlay_artwork_quality:
+  overlay_artwork_filetype: webp_lossy
+  overlay_artwork_quality: 100
 
   run_order:
   - operations
@@ -234,9 +247,9 @@ tmdb:                                           # REQUIRED for the script to run
   cache_expiration: 60
   region:
 
-# mdblist:
-#   apikey: <<MDBLISTAPIKEY>>
-#   cache_expiration: 60
+mdblist:
+  apikey: <<MDBLISTAPIKEY>>
+  cache_expiration: 60
 
 plex:                                           # Can be individually specified per library as well; REQUIRED for the script to run
   url: http://192.168.200.10:32400
