@@ -1,0 +1,10 @@
+---
+apiVersion: v2
+type: application
+name: prowlarr
+version: 0.1.0
+
+dependencies:
+  - name: prowlarr
+    repository: oci://oci.trueforge.org/truecharts
+    version: 25.4.0

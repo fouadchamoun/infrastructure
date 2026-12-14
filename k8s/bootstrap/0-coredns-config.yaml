@@ -26,7 +26,6 @@ data:
         rewrite name radarr-requests.homelab.fouad.dev unraid.home
         rewrite name radarr-4k.homelab.fouad.dev unraid.home
         rewrite name tautulli.homelab.fouad.dev unraid.home
-        rewrite name prowlarr.homelab.fouad.dev unraid.home
         
         # Rewrite Unraid services
         rewrite name sabnzbd.unraid.fouad.dev unraid.home

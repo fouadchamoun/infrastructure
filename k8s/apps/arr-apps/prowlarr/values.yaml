@@ -1,0 +1,30 @@
+prowlarr:
+  ingress:
+    main:
+      enabled: true
+      ingressClassName: traefik
+      hosts:
+        - host: prowlarr.homelab.fouad.dev
+
+  workload:
+    main:
+      podSpec:
+        containers:
+          main:
+            env:
+              PROWLARR__AUTH__ENABLED: "False"
+              PROWLARR__AUTH__METHOD: "External"
+              PROWLARR__AUTH__REQUIRED: "DisabledForLocalAddresses"
+
+  persistence:
+    config:
+      type: pvc
+      storageClass: longhorn
+      size: 500Mi
+
+  configmap:
+    dashboard:
+      enabled: false
+  metrics:
+    main:
+      enabled: false
