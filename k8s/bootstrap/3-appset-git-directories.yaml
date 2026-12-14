@@ -65,6 +65,8 @@ spec:
   template:
     metadata:
       name: "{{ .path.basename }}"
+      annotations:
+        argocd-diff-preview/watch-pattern: "{{ .path.path }}/.*"
     spec:
       project: default
       source:
