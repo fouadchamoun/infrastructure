@@ -1,0 +1,20 @@
+prowlarr:
+  ingress:
+    main:
+      enabled: true
+      ingressClassName: traefik
+      hosts:
+        - host: prowlarr.homelab.fouad.dev
+
+  persistence:
+    config:
+      type: pvc
+      storageClass: longhorn
+      size: 500Mi
+
+  configmap:
+    dashboard:
+      enabled: false
+  metrics:
+    main:
+      enabled: false
