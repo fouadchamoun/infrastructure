@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kometa-team/kometa/master/json-schema/overlay-schema.json
 queues:
   queue_top_left:
     settings:
@@ -18,7 +19,7 @@ overlays:
       audio_language.count_gte: 2
     overlay:
       name: MULTI-AUDIO-SHOWS
-      pmm: multi_audio
+      default: multi_audio.png
       queue: queue_top_left
       weight: 20
       back_color: "#00000099"
@@ -31,7 +32,7 @@ overlays:
         hdr: true
     overlay:
       name: HDR
-      pmm: resolution/hdr
+      default: resolution/hdr.png
       queue: queue_top_left
       weight: 10
       back_color: "#00000099"
@@ -45,7 +46,7 @@ overlays:
         hdr: true
     overlay:
       name: HDR-EPISODES
-      pmm: resolution/hdr
+      default: resolution/hdr.png
       horizontal_offset: 45
       horizontal_align: left
       vertical_offset: 45

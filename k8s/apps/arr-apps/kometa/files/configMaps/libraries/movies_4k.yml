@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kometa-team/kometa/master/json-schema/collection-schema.json
 collections: 
   Dolby Vision:
     sort_title: +0_0<<collection_name>>

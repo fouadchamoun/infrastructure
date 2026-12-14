@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kometa-team/kometa/master/json-schema/config-schema.json
 libraries:                                      # Library mappings must have a colon (:) placed after them
   movies:
     library_name: Movies
@@ -9,17 +10,6 @@ libraries:                                      # Library mappings must have a c
     - default: streaming
       template_variables:
         originals_only: true
-        use_hulu: false
-        use_paramount: false
-        use_peacock: false
-        use_itvx: false
-        use_hayu: false
-        use_movistar: false
-        use_atresplayer: false
-        use_crunchyroll: false
-        use_youtube: false
-        use_discovery: false
-        use_amc: false
         horizontal_offset: 45
         horizontal_align: right
         vertical_offset: 45
@@ -49,39 +39,13 @@ libraries:                                      # Library mappings must have a c
       template_variables:
         style: compact
         regex_plus_atmos: (?i)(\bDDPA(\b|\d))|((\bdd[p+](\b|\d))(?=.*\batmos(\b|\d)))|((\batmos(\b|\d)))(?=.*\bdd[p+](\b|\d))
-        use_flac: false
-        use_pcm: false
-        use_hra: false
-        use_dtses: false
-        use_dts: false
-        use_digital: false
-        use_aac: false
-        use_mp3: false
-        use_opus: false
     - default: resolution
       template_variables:
+        use_edition: false
         use_1080p: false
         use_720p: false
         use_576p: false
         use_480p: false
-        use_uncut: false
-        use_unrated: false
-        use_special: false
-        use_anniversary: false
-        use_collector: false
-        use_diamond: false
-        use_platinum: false
-        use_final: false
-        use_international: false
-        use_theatrical: false
-        use_ultimate: false
-        use_alternate: false
-        use_coda: false
-        use_criterion: false
-        use_richarddonner: false
-        use_blackchrome: false
-        use_definitive: false
-        use_ulysses: false
     operations:
       delete_collections:
         managed: true
@@ -99,33 +63,11 @@ libraries:                                      # Library mappings must have a c
         use_separator: false
         visible_library: true
         originals_only: true
-        use_hulu: false
-        use_paramount: false
-        use_peacock: false
-        use_itvx: false
-        use_hayu: false
-        use_movistar: false
-        use_atresplayer: false
-        use_crunchyroll: false
-        use_youtube: false
-        use_discovery: false
-        use_amc: false
     overlay_files:
     - file: config/libraries/tv_shows.overlays.yml
     - default: streaming
       template_variables:
         originals_only: true
-        use_hulu: false
-        use_paramount: false
-        use_peacock: false
-        use_itvx: false
-        use_hayu: false
-        use_movistar: false
-        use_atresplayer: false
-        use_crunchyroll: false
-        use_youtube: false
-        use_discovery: false
-        use_amc: false
         horizontal_offset: 45
         horizontal_align: right
         vertical_offset: 45
@@ -146,17 +88,6 @@ libraries:                                      # Library mappings must have a c
     - default: streaming
       template_variables:
         originals_only: true
-        use_hulu: false
-        use_paramount: false
-        use_peacock: false
-        use_itvx: false
-        use_hayu: false
-        use_movistar: false
-        use_atresplayer: false
-        use_crunchyroll: false
-        use_youtube: false
-        use_discovery: false
-        use_amc: false
         horizontal_offset: 45
         horizontal_align: right
         vertical_offset: 45
@@ -166,15 +97,6 @@ libraries:                                      # Library mappings must have a c
       template_variables:
         style: compact
         regex_plus_atmos: (?i)(\bDDPA(\b|\d))|((\bdd[p+](\b|\d))(?=.*\batmos(\b|\d)))|((\batmos(\b|\d)))(?=.*\bdd[p+](\b|\d))
-        use_flac: false
-        use_pcm: false
-        use_hra: false
-        use_dtses: false
-        use_dts: false
-        use_digital: false
-        use_aac: false
-        use_mp3: false
-        use_opus: false
     - default: resolution
       template_variables:
         use_edition: false
@@ -201,11 +123,10 @@ settings:                                       # Can be individually specified 
   show_options: false
   show_missing: false
   show_missing_assets: false
-  save_missing: false
   tvdb_language: eng
   ignore_ids:
   ignore_imdb_ids:
-  playlist_sync_to_user: all
+  playlist_sync_to_users: all
   asset_directory:
   asset_folders: true
   asset_depth: 0
@@ -220,9 +141,8 @@ settings:                                       # Can be individually specified 
   playlist_report: false
   verify_ssl: true
   custom_repo:
-  check_nightly: false
   overlay_artwork_filetype: webp_lossy
-  overlay_artwork_quality: 100
+  overlay_artwork_quality: 90
 
   run_order:
   - operations

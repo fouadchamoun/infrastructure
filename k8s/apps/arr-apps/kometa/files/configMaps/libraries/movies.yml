@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kometa-team/kometa/master/json-schema/collection-schema.json
 templates:  
   holiday:
     smart_label: release.desc
