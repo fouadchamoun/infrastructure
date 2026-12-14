@@ -1,0 +1,24 @@
+bazarr:
+  ingress:
+    main:
+      enabled: true
+      ingressClassName: traefik
+      hosts:
+        - host: bazarr.homelab.fouad.dev
+
+  persistence:
+    config:
+      type: pvc
+      storageClass: longhorn
+      size: 1Gi
+    media:
+      enabled: true
+      type: nfs
+      server: "192.168.200.10"
+      path: "/mnt/user/media/"
+      mountPath: /data
+  
+  secret:
+    env-secrets:
+      enabled: true
+      
