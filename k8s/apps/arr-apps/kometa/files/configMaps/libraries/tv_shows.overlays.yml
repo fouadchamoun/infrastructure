@@ -13,10 +13,7 @@ queues:
 
 overlays:
   MULTI-AUDIO-SHOWS:
-    plex_search:
-      all:
-        collection.not: 
-          - Seasons Deleted Soon
+    plex_all: true
     filters:
       audio_language.count_gte: 2
     overlay:
@@ -32,8 +29,6 @@ overlays:
     plex_search:
       all:
         hdr: true
-        collection.not: 
-          - Seasons Deleted Soon
     overlay:
       name: HDR
       pmm: resolution/hdr
