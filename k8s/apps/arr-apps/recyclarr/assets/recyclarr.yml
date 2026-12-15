@@ -18,14 +18,14 @@
 sonarr:
   sonarr-main:
     # Set the URL/API Key to your actual instance
-    base_url: https://sonarr.homelab.fouad.dev
+    base_url: http://sonarr.arr-apps:8989
     api_key: !file /run/secrets/sonarr/api_key
     include:
       - config: sonarr-main.yml
 
   sonarr-4k:
     # Set the URL/API Key to your actual instance
-    base_url: https://sonarr-4k.homelab.fouad.dev
+    base_url: http://sonarr-4k.arr-apps:8989
     api_key: !file /run/secrets/sonarr-4k/api_key
     include:
       - config: sonarr-4k.yml
