@@ -182,7 +182,7 @@ plex:                                           # Can be individually specified 
   verify_ssl:
 
 radarr:                                         # Can be individually specified per library as well
-  url: https://radarr-automated.homelab.fouad.dev
+  url: http://radarr-automated.arr-apps:7878
   token: <<RADARRAUTOMATEDTOKEN>>
   root_folder_path: /data/Movies_Radarr_Automated
   monitor: true
