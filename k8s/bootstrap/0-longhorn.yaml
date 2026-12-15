@@ -250,6 +250,10 @@ spec:
     managedNamespaceMetadata:
       labels: # The labels to set on the application namespace
         pod-security.kubernetes.io/enforce: privileged
+    automated:
+      prune: true
+      allowEmpty: false
+      selfHeal: false
     syncOptions:
       - CreateNamespace=true
       - ApplyOutOfSyncOnly=true

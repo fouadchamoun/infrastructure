@@ -182,6 +182,7 @@
       "matchPackageNames": [
         "longhorn"
       ],
+      "automerge": false,
       "postUpgradeTasks": {
         "commands": [
           "bash ./.github/scripts/sync-longhorn-snapshotter.sh"
