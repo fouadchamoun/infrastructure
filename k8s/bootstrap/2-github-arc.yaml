@@ -77,8 +77,8 @@ spec:
         valueFiles:
           - $homelab_repo/k8s/bootstrap/github-arc/arc-runners/values.yaml
         valuesObject:
-          maxRunners: 3
-          minRunners: 1
+          maxRunners: 9
+          minRunners: 3
     
     - repoURL: ghcr.io/actions/actions-runner-controller-charts
       chart: gha-runner-scale-set
@@ -88,8 +88,8 @@ spec:
         valueFiles:
           - $homelab_repo/k8s/bootstrap/github-arc/arc-runners/values.yaml
         valuesObject:
-          maxRunners: 3
-          minRunners: 1
+          maxRunners: 9
+          minRunners: 3
           template:
             spec:
               serviceAccountName: arc-runner-argocd-diff-preview
