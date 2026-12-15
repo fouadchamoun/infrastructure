@@ -39,7 +39,6 @@ snap_tag="$(curl "${curl_flags[@]}" "$values_url" |
     snap && /^      tag:/{sub(/^[ \t]*tag:[ \t]*/,""); gsub(/[ "\r]/,""); if (tag == "") tag=$0}
     END{ if (tag ~ /./) print tag }
   ')"
-fi
 if [ -z "$snap_tag" ]; then
   echo "ERROR: could not extract image.csi.snapshotter.tag from $values_url" >&2
   exit 1
