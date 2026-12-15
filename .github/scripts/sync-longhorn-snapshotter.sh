@@ -7,10 +7,16 @@
 # Run by Renovate as a postUpgradeTask on the `longhorn` package, so the
 # "longhorn" PR always carries a matching snapshot-controller revision.
 #
-# Fails (exit 1) when the longhorn version bundles a snapshotter tag for which
-# no snapshot-controller chart exists yet. A failing post-upgrade task aborts
-# that update by default, blocking the longhorn bump until a matching chart is
-# published.
+# Longhorn sometimes tags nightly/dated CSI snapshotter builds as "v8.7.1-20261210"
+# while piraeus only publishes appVersion as the clean release ("v8.7.1"). Both
+# sides are normalized to their "vX.Y.Z" release core (anything after the first
+# "-" or "+" is dropped, whichever suffix format longhorn uses), and the newest
+# chart whose appVersion equals that base version is pinned.
+#
+# Fails (exit 1) when the longhorn version bundles a snapshotter base release for
+# which no snapshot-controller chart exists yet. A failing post-upgrade task
+# aborts that update by default, blocking the longhorn bump until a matching
+# chart is published.
 #
 set -euo pipefail
 
@@ -19,6 +25,16 @@ longhorn_app="${repo_root}/k8s/bootstrap/0-longhorn.yaml"
 snapshot_app="${repo_root}/k8s/bootstrap/0-snapshot-controller.yaml"
 
 curl_flags=(-fsSL --connect-timeout 10 --max-time 30)
+
+# Keep only the "vX.Y.Z" release core of a snapshotter version: tolerate any
+# leading "v"/"V" and drop everything from the first "-" or "+" so the suffix
+# format ("-YYYYMMDD", "-nightly", "+build", ...) can change freely.
+norm_base() {
+  local out
+  out="${1#[vV]}"
+  out="${out%%[-+]*}"
+  printf 'v%s' "$out"
+}
 
 # --- 1. Current longhorn chart revision (already bumped by Renovate) ------
 longhorn_ver="$(awk '/chart: longhorn/{f=1;next} f && /targetRevision:/{sub(/^[ \t]*targetRevision:[ \t]*/,""); sub(/[ \t\r]+$/,""); print; exit}' "$longhorn_app")"
@@ -46,7 +62,18 @@ fi
 
 echo "bundled csi-snapshotter tag:          $snap_tag"
 
-# --- 3. Newest snapshot-controller chart whose appVersion == snap_tag ------
+# Longhorn tags some builds as "v8.7.1-20261210" (a date-stamped build) and may
+# change its suffix format ("-nightly", "+build", ...) later; piraeus charts only
+# publish the clean release as appVersion ("v8.7.1"). Normalize both sides to
+# their "vX.Y.Z" release core before comparing.
+snap_base="$(norm_base "$snap_tag")"
+if ! grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' <<<"$snap_base"; then
+  echo "ERROR: cannot normalize snapshotter tag '$snap_tag' to a release version" >&2
+  exit 1
+fi
+echo "normalized snapshotter base:          $snap_base"
+
+# --- 3. Newest snapshot-controller chart whose appVersion == snap_base ------
 # Does not depend on sort order: iterate all snapshot-controller tags and keep
 # the numerically greatest chart version whose appVersion matches.
 piraeus_repo="https://github.com/piraeusdatastore/helm-charts"
@@ -71,7 +98,7 @@ for v in $tags; do
       /^appVersion:/{sub(/^[ \t]*appVersion:[ \t]*/,""); gsub(/[ "\r]/,""); if (appv == "") appv=$0}
       END{ if (appv ~ /./) print appv }
     ')"
-  if [ "$appv" = "$snap_tag" ]; then
+  if [ "$(norm_base "$appv")" = "$snap_base" ]; then
     if [ -z "$matched" ] || ver_gt "$v" "$matched"; then
       matched="$v"
     fi
@@ -79,17 +106,22 @@ for v in $tags; do
 done
 
 if [ -z "$matched" ]; then
-  echo "FAIL: longhorn ${longhorn_ver} bundles csi-snapshotter ${snap_tag}, but no piraeus" >&2
-  echo "      snapshot-controller chart has that appVersion yet." >&2
+  echo "FAIL: longhorn ${longhorn_ver} bundles csi-snapshotter ${snap_tag}" >&2
+  if [ "$snap_base" != "$snap_tag" ]; then
+    echo "      (base release: ${snap_base}), but no piraeus snapshot-controller" >&2
+    echo "      chart has appVersion ${snap_base} yet." >&2
+  else
+    echo "      but no piraeus snapshot-controller chart has that appVersion yet." >&2
+  fi
   echo "      Blocking the longhorn update until a matching chart is published." >&2
   exit 1
 fi
 
-echo "matching snapshot-controller chart:   $matched (appVersion: $snap_tag)"
+echo "matching snapshot-controller chart:   $matched (appVersion: $snap_base)"
 
 # --- 4. Pin snapshot-controller to the matching revision --------------------
 tmp="${snapshot_app}.tmp"
-awk -v new_ver="$matched" -v new_tag="$snap_tag" '
+awk -v new_ver="$matched" -v new_tag="$snap_base" '
   /^  name: snapshot-controller$/ { snap = 1 }
   snap && /^[ \t]*targetRevision:/ {
     printf "      targetRevision: %s # appVersion: %s, same as longhorn.image.csi.snapshotter.tag\n", new_ver, new_tag
@@ -101,7 +133,7 @@ awk -v new_ver="$matched" -v new_tag="$snap_tag" '
 
 # --- 5. Sanity checks --------------------------------------------------------
 grep -q '^  name: snapshot-controller$' "$tmp" || { echo "ERROR: $snapshot_app lost its snapshot-controller anchor" >&2; exit 1; }
-grep -q "^      targetRevision: ${matched} # appVersion: ${snap_tag}," "$tmp" || { echo "ERROR: failed to apply ${matched}/${snap_tag} to $snapshot_app" >&2; exit 1; }
+grep -q "^      targetRevision: ${matched} # appVersion: ${snap_base}," "$tmp" || { echo "ERROR: failed to apply ${matched}/${snap_base} to $snapshot_app" >&2; exit 1; }
 
 mv "$tmp" "$snapshot_app"
-echo "synced snapshot-controller -> ${matched} (external-snapshotter ${snap_tag})"
+echo "synced snapshot-controller -> ${matched} (external-snapshotter ${snap_base})"
