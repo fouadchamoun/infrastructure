@@ -13,14 +13,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  argocd-diff-preview-argocd-upgrade:
-    runs-on: ubuntu-latest
+  # Renders all manifests with the current (main) Argo CD chart version.
+  # Produces the "before" (base/) app manifests as an artifact. Runs in
+  # parallel with render-target: the two renders are independent, so they
+  # no longer share one runner's CPU/docker daemon.
+  render-base:
+    runs-on: default
     permissions:
       contents: read
-      pull-requests: write
+    outputs:
+      base: ${{ steps.argocd-version.outputs.base }}
 
     if: github.event.action != 'closed'
-    
+
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,21 +36,27 @@ jobs:
           ref: main
           path: base-branch
 
-      - name: Resolve Argo CD chart versions
+      - name: Install yq
+        run: |
+          # renovate: datasource=github-releases depName=mikefarah/yq
+          YQ_VERSION="v4.55.1"
+          curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64" -o /tmp/yq
+          sudo mv /tmp/yq /usr/local/bin/yq
+          sudo chmod +x /usr/local/bin/yq
+          yq --version
+
+      - name: Resolve Argo CD base chart version
         id: argocd-version
         run: |
           BASE_VERSION=$(yq '. | select(.metadata.name == "argocd") | .spec.source.targetRevision' base-branch/k8s/bootstrap/0-argocd.yaml)
-          TARGET_VERSION=$(yq '. | select(.metadata.name == "argocd") | .spec.source.targetRevision' target-branch/k8s/bootstrap/0-argocd.yaml)
           echo "Base chart version:   $BASE_VERSION"
-          echo "Target chart version: $TARGET_VERSION"
           echo "base=$BASE_VERSION" >> "$GITHUB_OUTPUT"
-          echo "target=$TARGET_VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Generate Diff
+      - name: Generate base manifests
         run: |
-          mkdir -p output-base output-target output
+          mkdir -p output-base
 
-          # Run 1: render both branches with the (current) chart version.
+          # Render both branches with the (current) chart version.
           # We only need the base/ app manifests from this run (main rendered with old Argo CD).
           # --auto-detect-files-changed=false: without a changed-file list the tool
           # skips its watch-pattern filtering entirely, so ALL apps render. This PR
@@ -68,7 +79,55 @@ jobs:
             --output-folder /output \
             --output-app-manifests
 
-          # Run 2: render both branches with the (new) chart version.
+      - name: Upload base manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-manifests
+          path: output-base/base
+          retention-days: 1
+
+  # Renders all manifests with the new (from this PR) Argo CD chart version.
+  # Produces the "after" (target/) app manifests as an artifact.
+  render-target:
+    runs-on: default
+    permissions:
+      contents: read
+    outputs:
+      target: ${{ steps.argocd-version.outputs.target }}
+
+    if: github.event.action != 'closed'
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: target-branch
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: base-branch
+
+      - name: Install yq
+        run: |
+          # renovate: datasource=github-releases depName=mikefarah/yq
+          YQ_VERSION="v4.55.1"
+          curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64" -o /tmp/yq
+          sudo mv /tmp/yq /usr/local/bin/yq
+          sudo chmod +x /usr/local/bin/yq
+          yq --version
+
+      - name: Resolve Argo CD target chart version
+        id: argocd-version
+        run: |
+          TARGET_VERSION=$(yq '. | select(.metadata.name == "argocd") | .spec.source.targetRevision' target-branch/k8s/bootstrap/0-argocd.yaml)
+          echo "Target chart version: $TARGET_VERSION"
+          echo "target=$TARGET_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Generate target manifests
+        run: |
+          mkdir -p output-target
+
+          # Render both branches with the (new) chart version.
           # We only need the target/ app manifests from this run (PR rendered with new Argo CD).
           # Same --auto-detect-files-changed=false as run 1: render ALL apps.
           docker run \
@@ -87,6 +146,41 @@ jobs:
             --output-folder /output \
             --output-app-manifests
 
+      - name: Upload target manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: target-manifests
+          path: output-target/target
+          retention-days: 1
+
+  # Aggregates the two renders: diffs base (old Argo CD) vs target (new
+  # Argo CD) per app and posts the result as a PR comment. Auto-skipped
+  # when the PR is closed (both render jobs skip).
+  diff-and-comment:
+    runs-on: default
+    needs: [render-base, render-target]
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: base-manifests
+          path: output-base/base
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: target-manifests
+          path: output-target/target
+
+      - name: Generate Diff
+        run: |
+          BASE_VERSION="${{ needs.render-base.outputs.base }}"
+          TARGET_VERSION="${{ needs.render-target.outputs.target }}"
+
+          mkdir -p output
+
           # Diff per application. Base rendered with old Argo CD  vs  target rendered
           # with new Argo CD. Each app gets its own <details> section, matching the
           # original tool's per-app diff layout. Each app's diff is capped at a fixed
@@ -101,9 +195,9 @@ jobs:
           DIFF_IGNORE='(^|[[:space:]])(app\.kubernetes\.io/version|chart|app|helm\.sh/chart|checksum/[a-z0-9-]+): |caBundle:|ca\.crt:|tls\.crt:|tls\.key:'
           MAX_APP_DIFF_LINES=200
           {
-            echo "# Argo CD Diff Preview (upgrade ${{ steps.argocd-version.outputs.base }} → ${{ steps.argocd-version.outputs.target }})"
+            echo "# Argo CD Diff Preview (upgrade ${BASE_VERSION} → ${TARGET_VERSION})"
             echo ""
-            echo "> Base branch rendered with chart \`${{ steps.argocd-version.outputs.base }}\`, target branch rendered with chart \`${{ steps.argocd-version.outputs.target }}\`."
+            echo "> Base branch rendered with chart \`${BASE_VERSION}\`, target branch rendered with chart \`${TARGET_VERSION}\`."
             echo ""
             for app in $(cd output-base/base && ls); do
               base_file="output-base/base/$app"
@@ -148,6 +242,15 @@ jobs:
               echo ""
             done
           } > output/diff.md
+
+      - name: Install gh
+        run: |
+          # renovate: datasource=github-releases depName=cli/cli
+          GH_VERSION="2.107.0"
+          curl -fsSL \
+            "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" \
+            | sudo tar -xz -C /usr/local --strip-components=1 "gh_${GH_VERSION}_linux_amd64/bin"
+          gh --version
 
       - name: Post diff as comment
         run: |
