@@ -80,7 +80,7 @@ jobs:
             --output-app-manifests
 
       - name: Upload base manifests
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: base-manifests
           path: output-base/base
@@ -147,7 +147,7 @@ jobs:
             --output-app-manifests
 
       - name: Upload target manifests
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: target-manifests
           path: output-target/target
