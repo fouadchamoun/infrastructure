@@ -20,9 +20,6 @@ data:
         prometheus :9153
 
         # Temporarily rewrite queries for new domain to old domain
-        rewrite name radarr-automated.homelab.fouad.dev unraid.home
-        rewrite name radarr-requests.homelab.fouad.dev unraid.home
-        rewrite name radarr-4k.homelab.fouad.dev unraid.home
         rewrite name tautulli.homelab.fouad.dev unraid.home
         
         # Rewrite Unraid services

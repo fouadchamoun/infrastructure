@@ -34,21 +34,21 @@ sonarr:
 radarr:
   radarr-requests:
     # Set the URL/API Key to your actual instance
-    base_url: https://radarr-requests.homelab.fouad.dev
+    base_url: http://radarr-requests.arr-apps:7878
     api_key: !file /run/secrets/radarr-requests/api_key
     include:
       - config: radarr-requests.yml
 
   radarr-automated:
     # Set the URL/API Key to your actual instance
-    base_url: https://radarr-automated.homelab.fouad.dev
+    base_url: http://radarr-automated.arr-apps:7878
     api_key: !file /run/secrets/radarr-automated/api_key
     include:
       - config: radarr-automated.yml
 
   radarr-4k:
     # Set the URL/API Key to your actual instance
-    base_url: https://radarr-4k.homelab.fouad.dev
+    base_url: http://radarr-4k.arr-apps:7878
     api_key: !file /run/secrets/radarr-4k/api_key
     include:
       - config: radarr-4k.yml

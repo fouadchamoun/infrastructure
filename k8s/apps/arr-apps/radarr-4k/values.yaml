@@ -1,0 +1,65 @@
+radarr-4k:
+  TZ: "Europe/Paris"
+
+  image:
+    repository: ghcr.io/linuxserver/radarr
+    tag: "7.0.3.10918-ls331"
+  
+  securityContext:
+    container:
+      readOnlyRootFilesystem: false
+      runAsNonRoot: false
+      runAsUser: 0
+      runAsGroup: 0
+      capabilities:
+        disableS6Caps: false
+  
+  ingress:
+    main:
+      enabled: true
+      ingressClassName: traefik
+      hosts:
+        - host: radarr-4k.homelab.fouad.dev
+  
+  workload:
+    main:
+      podSpec:
+        containers:
+          main:
+            env:
+              RADARR__AUTH__ENABLED: "False"
+              RADARR__AUTH__METHOD: "External"
+              RADARR__AUTH__REQUIRED: "DisabledForLocalAddresses"
+              RADARR__APP__INSTANCENAME: "Radarr 4K"
+              RADARR__SERVER__ALLOWEDHOSTS: ""
+              DOCKER_MODS: ghcr.io/themepark-dev/theme.park:radarr
+              TP_THEME: dracula
+              TP_ADDON: radarr-4k-logo|radarr-4k-favicon
+  
+  persistence:
+    config:
+      type: pvc
+      storageClass: longhorn
+      size: 5Gi
+    media:
+      enabled: true
+      type: nfs
+      server: "192.168.200.10"
+      path: "/mnt/user/media/"
+      mountPath: /data
+  
+  metrics:
+    main:
+      enabled: false
+
+  externalSecret:
+    radarr-4k:
+      enabled: true
+      expandObjectName: false
+      refreshInterval: 1h
+      secretStoreRef:
+        kind: ClusterSecretStore
+        name: scw-sm
+      dataFrom:
+        - extract:
+            key: path:/arr-apps/radarr-4k
