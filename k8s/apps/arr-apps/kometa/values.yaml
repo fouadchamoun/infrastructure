@@ -7,7 +7,7 @@ image:
 workload:
   main:
     type: CronJob
-    schedule: "0 */2 * * *"
+    schedule: "0 */3 * * *"
     startingDeadlineSeconds: 600
     activeDeadlineSeconds: 600
     successfulJobsHistoryLimit: 3
