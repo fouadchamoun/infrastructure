@@ -1,0 +1,8 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: radarr-automated-cleanup
+data:
+  cleanup.py: |
+{{ .Files.Get "files/scripts/cleanup.py" | trim | nindent 4 }}
