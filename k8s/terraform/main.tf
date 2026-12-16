@@ -1,17 +1,20 @@
 terraform {
-  cloud {
-    organization = "fouadflix"
-
-    workspaces {
-      name = "k8s"
+  backend "s3" {
+    bucket                      = "fchamoun-opentofu-states"
+    key                         = "k8s/terraform.tfstate"
+    region                      = "fr-par"
+    endpoints = {
+      s3 = "https://s3.fr-par.scw.cloud"
     }
+    skip_credentials_validation = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+    use_path_style              = true
+    use_lockfile                = true
   }
 
   required_providers {
-    hcp = {
-      source = "hashicorp/hcp"
-      version = "0.115.0"
-    }
     sops = {
       source = "carlpett/sops"
       version = "1.4.1"
@@ -27,8 +30,6 @@ terraform {
   }
 }
 
-provider "hcp" {}
-
 provider "sops" {}
 
 provider "kubernetes" {
@@ -36,9 +37,8 @@ provider "kubernetes" {
 }
 
 provider "argocd" {
-  server_addr = "argocd.homelab.fouad.dev"
-  username    = "admin"
-  password    = ephemeral.sops_file.secrets.data["argocd.admin-password"]
+  use_local_config = true
+  context = "argocd.homelab.fouad.dev"
 }
 
 ephemeral "sops_file" "secrets" {

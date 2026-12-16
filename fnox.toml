@@ -1,0 +1,3 @@
+[secrets]
+AWS_ACCESS_KEY_ID= { provider = "keychain", value = "AWS_ACCESS_KEY_ID" }
+AWS_SECRET_ACCESS_KEY= { provider = "keychain", value = "AWS_SECRET_ACCESS_KEY" }
