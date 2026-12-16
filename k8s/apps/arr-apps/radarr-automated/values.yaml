@@ -4,6 +4,10 @@ radarr-automated:
   image:
     repository: ghcr.io/linuxserver/radarr
     tag: "7.0.3.10918-ls331"
+
+  cleanupImage:
+    repository: python
+    tag: 3.12-slim
   
   securityContext:
     container:
@@ -32,6 +36,43 @@ radarr-automated:
               RADARR__AUTH__REQUIRED: "DisabledForLocalAddresses"
               RADARR__APP__INSTANCENAME: "Radarr Automated"
               RADARR__SERVER__ALLOWEDHOSTS: ""
+    cleanup:
+      enabled: true
+      type: CronJob
+      schedule: "0 4 * * *"
+      concurrencyPolicy: Forbid
+      failedJobsHistoryLimit: 3
+      successfulJobsHistoryLimit: 3
+      podSpec:
+        containers:
+          main:
+            enabled: true
+            primary: true
+            imageSelector: cleanupImage
+            command:
+              - /bin/sh
+              - -c
+            args:
+              - "python -m pip install --no-cache-dir arrapi requests && python /app/cleanup.py"
+            probes:
+              liveness:
+                enabled: false
+              readiness:
+                enabled: false
+              startup:
+                enabled: false
+            env:
+              RADARR_URL: "http://radarr-automated.arr-apps:7878"
+              RADARR_API_KEY:
+                secretKeyRef:
+                  name: radarr-automated
+                  key: api_key
+                  expandObjectName: false
+              HC_PING_TOKEN_CLEANUP:
+                secretKeyRef:
+                  name: radarr-automated
+                  key: hc_ping_token_cleanup
+                  expandObjectName: false
   
   persistence:
     config:
@@ -44,6 +85,16 @@ radarr-automated:
       server: "192.168.200.10"
       path: "/mnt/user/media/"
       mountPath: /data
+    cleanup-script:
+      enabled: true
+      type: configmap
+      objectName: radarr-automated-cleanup
+      expandObjectName: false
+      readOnly: true
+      targetSelector:
+        cleanup:
+          main:
+            mountPath: /app
   
   metrics:
     main:
