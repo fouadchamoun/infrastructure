@@ -93,7 +93,7 @@ collections:
         - Trending Movies
     item_radarr_tag.remove:
       - pmm_trending
-    radarr_monitor: false
+    radarr_monitor: none
 
   _remove_old_popular_from_radarr:
     build_collection: false
@@ -105,7 +105,7 @@ collections:
         - Popular Movies
     item_radarr_tag.remove:
       - pmm_popular
-    radarr_monitor: false
+    radarr_monitor: none
 
   Trending Movies:
     summary: Movies trending across the internet
