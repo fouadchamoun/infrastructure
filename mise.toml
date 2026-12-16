@@ -1,0 +1,14 @@
+[settings]
+experimental = true
+
+[secrets.fnox]
+
+[tasks.init]
+secrets = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
+interactive = true
+run = 'terraform -chdir=$MISE_ORIGINAL_CWD init -upgrade'
+
+[tasks.apply]
+secrets = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
+interactive = true
+run = 'terraform -chdir=$MISE_ORIGINAL_CWD apply'
