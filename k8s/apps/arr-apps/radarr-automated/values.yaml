@@ -7,7 +7,7 @@ radarr-automated:
 
   cleanupImage:
     repository: python
-    tag: 3.12-slim
+    tag: 3.15-slim
   
   securityContext:
     container:
