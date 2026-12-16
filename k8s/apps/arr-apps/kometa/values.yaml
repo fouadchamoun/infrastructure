@@ -13,7 +13,7 @@ workload:
     successfulJobsHistoryLimit: 3
     failedJobsHistoryLimit: 3
     backoffLimit: 0
-    ttlSecondsAfterFinished: 7200 # 2h
+    ttlSecondsAfterFinished: 86400 # 24h
     podSpec:
       containers:
         main:
