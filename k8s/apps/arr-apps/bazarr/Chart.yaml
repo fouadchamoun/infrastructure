@@ -7,4 +7,4 @@ version: 0.1.0
 dependencies:
   - name: bazarr
     repository: oci://oci.trueforge.org/truecharts
-    version: 27.2.0
+    version: 27.2.1
