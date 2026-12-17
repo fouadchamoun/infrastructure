@@ -8,6 +8,10 @@ maintainerr:
   workload:
     main:
       podSpec:
+        hostAliases:
+        - ip: 192.168.200.10
+          hostnames:
+          - tautulli.unraid.fouad.dev
         containers:
           main:
             env:

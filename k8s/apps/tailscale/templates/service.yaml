@@ -10,4 +10,4 @@ metadata:
     # tailscale.com/proxy-group: "ingress-proxies"
 spec:
   type: ExternalName
-  externalName: unraid.home # defined in CoreDNS config
+  externalName: unraid.home # defined in Talos StaticHostConfig
