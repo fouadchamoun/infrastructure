@@ -18,7 +18,7 @@ spec:
       path: config/crd/standard
     - repoURL: https://traefik.github.io/charts
       chart: traefik
-      targetRevision: 43.1.0
+      targetRevision: 43.2.0
       helm:
         valueFiles:
           - $homelab_repo/k8s/bootstrap/traefik/values.yaml
