@@ -1,0 +1,47 @@
+extraPatch:
+  spec:
+    # The official Tracearr chart is only published inside the app's git repo
+    # (docker/helm/tracearr), not in a Helm repository, so we point this
+    # Application's source directly at the git repo and render with helm.
+    source: null
+    sources:
+    - repoURL: 'https://github.com/fouadchamoun/infrastructure.git'
+      targetRevision: main
+      path: k8s/apps/arr-apps/tracearr/templates
+    
+    - repoURL: https://github.com/connorgallopo/Tracearr.git
+      targetRevision: v3.3.3
+      path: docker/helm/tracearr
+      helm:
+        valuesObject:
+          tracearr:
+            env:
+              TZ: Europe/Paris
+              TRUST_PROXY: "true"
+            backups:
+              enabled: true
+              size: 10Gi
+              storageClass: longhorn
+            imageCache:
+              enabled: true
+              size: 5Gi
+              storageClass: longhorn
+          secrets:
+            autoGenerate: false
+            existingSecret: tracearr
+          timescale:
+            persistence:
+              size: 50Gi
+              storageClass: longhorn
+          redis:
+            persistence:
+              size: 2Gi
+              storageClass: longhorn
+          ingress:
+            enabled: true
+            className: traefik
+            hosts:
+              - host: tracearr.homelab.fouad.dev
+                paths:
+                  - path: /
+                    pathType: Prefix
