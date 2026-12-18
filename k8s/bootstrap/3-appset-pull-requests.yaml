@@ -9,6 +9,7 @@ metadata:
     argocd-diff-preview/render: never
 spec:
   goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
 
   generators:
     - matrix:
@@ -32,14 +33,10 @@ spec:
                 - git:
                     repoURL: https://github.com/fouadchamoun/infrastructure.git
                     revision: "{{ .values.head_sha }}"
-                    directories:
-                      - path: k8s/apps/{{ .values.appName }}
-                # PATCH: optional per-app overrides from argocd-patch.yaml
-                - git:
-                    repoURL: https://github.com/fouadchamoun/infrastructure.git
-                    revision: "{{ .values.head_sha }}"
+                    # Per-app argocd.yaml from the PR head, same config file the
+                    # main git-directories ApplicationSet uses.
                     files:
-                      - path: "k8s/apps/{{ .values.appName }}/argocd-patch.yaml"
+                      - path: "k8s/apps/{{ .values.appName }}/argocd.yaml"
 
   # This sync policy pertains to the ApplicationSet, not to the Applications it creates.
   syncPolicy:
@@ -51,10 +48,12 @@ spec:
       name: "{{ .values.appName }}-pr-{{ .number }}"
     spec:
       project: default
-      source:
-        repoURL: https://github.com/fouadchamoun/infrastructure.git
-        targetRevision: "{{ .head_sha }}"
-        path: "k8s/apps/{{ .values.appName }}"
+      # Defaults for every app. A per-app argocd.yaml can override any of these
+      # by providing its own `spec:` block (see templatePatch).
+      sources:
+        - repoURL: https://github.com/fouadchamoun/infrastructure.git
+          targetRevision: "{{ .head_sha }}"
+          path: "{{ .path.path }}"
       destination:
         server: "https://kubernetes.default.svc"
         namespace: "pull-requests"
@@ -72,9 +71,10 @@ spec:
           - PruneLast=true
           - ServerSideApply=true
           - FailOnSharedResource=true
-  
+
+  # Merges the optional `spec:` block of a per-app argocd.yaml on top of the template's spec above
   templatePatch: |
-    {{- if .extraPatch }}
-    {{- .extraPatch | toYaml }}
+    {{- if dig "spec" false . }}
+    spec:
+      {{- toYaml .spec | nindent 4 }}
     {{- end }}
-    

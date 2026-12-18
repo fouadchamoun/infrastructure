@@ -1,0 +1,31 @@
+tracearr:
+  env:
+    TZ: Europe/Paris
+    TRUST_PROXY: "true"
+  backups:
+    enabled: true
+    size: 10Gi
+    storageClass: longhorn
+  imageCache:
+    enabled: true
+    size: 5Gi
+    storageClass: longhorn
+secrets:
+  autoGenerate: false
+  existingSecret: tracearr
+timescale:
+  persistence:
+    size: 50Gi
+    storageClass: longhorn
+redis:
+  persistence:
+    size: 2Gi
+    storageClass: longhorn
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+    - host: tracearr.homelab.fouad.dev
+      paths:
+        - path: /
+          pathType: Prefix

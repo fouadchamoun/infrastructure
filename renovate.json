@@ -21,7 +21,7 @@
   "argocd": {
     "managerFilePatterns": [
       "k8s/bootstrap/*",
-      "k8s/apps/**/argocd-patch.yaml"
+      "k8s/apps/**/argocd.yaml"
     ]
   },
   "kubernetes": {
