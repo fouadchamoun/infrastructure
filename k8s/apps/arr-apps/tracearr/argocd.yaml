@@ -1,0 +1,17 @@
+# +argocd:skip-file-rendering
+# Per-app Argo CD configuration for the git-directories ApplicationSet.
+spec:
+  destination:
+    namespace: arr-apps
+  sources:
+    - repoURL: 'https://github.com/fouadchamoun/infrastructure.git'
+      targetRevision: main
+      path: k8s/apps/arr-apps/tracearr/templates
+      ref: repo
+
+    - repoURL: https://github.com/connorgallopo/Tracearr.git
+      targetRevision: v3.3.3
+      path: docker/helm/tracearr
+      helm:
+        valueFiles:
+        - $repo/k8s/apps/arr-apps/tracearr/values.yaml

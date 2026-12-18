@@ -9,71 +9,18 @@ metadata:
     argocd-diff-preview/watch-pattern: k8s/apps/.*
 spec:
   goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
 
   generators:
-    - matrix:
-        generators:
-          - git:
-              repoURL: https://github.com/fouadchamoun/infrastructure.git
-              revision: main
-              directories:
-                - path: k8s/apps/*
-                - path: k8s/apps/public-apps
-                  exclude: true
-                - path: k8s/apps/arr-apps
-                  exclude: true
-              values:
-                namespace: "{{ .path.basename }}"
-                appPath: "{{ .path.path }}"
-          - merge:
-              mergeKeys:
-                - path.path # join on the app directory path
-              generators:
-                - git:
-                    repoURL: https://github.com/fouadchamoun/infrastructure.git
-                    revision: main
-                    directories:
-                      - path: "{{ .values.appPath }}"
-                # PATCH: optional per-app overrides from argocd-patch.yaml
-                - git:
-                    repoURL: https://github.com/fouadchamoun/infrastructure.git
-                    revision: main
-                    files:
-                      - path: "{{ .values.appPath }}/argocd-patch.yaml"
-
     - git:
         repoURL: https://github.com/fouadchamoun/infrastructure.git
         revision: main
-        directories:
-          - path: k8s/apps/public-apps/*
-        values:
-          namespace: public-apps
-
-    - matrix:
-        generators:
-          - git:
-              repoURL: https://github.com/fouadchamoun/infrastructure.git
-              revision: main
-              directories:
-                - path: k8s/apps/arr-apps/*
-              values:
-                namespace: arr-apps
-                appPath: "{{ .path.path }}"
-          - merge:
-              mergeKeys:
-                - path.path # join on the app directory path
-              generators:
-                - git:
-                    repoURL: https://github.com/fouadchamoun/infrastructure.git
-                    revision: main
-                    directories:
-                      - path: "{{ .values.appPath }}"
-                # PATCH: optional per-app overrides from argocd-patch.yaml
-                - git:
-                    repoURL: https://github.com/fouadchamoun/infrastructure.git
-                    revision: main
-                    files:
-                      - path: "{{ .values.appPath }}/argocd-patch.yaml"
+        # One Application per app, driven by a per-app argocd.yaml config file.
+        # Each app directory (k8s/apps/<app> or k8s/apps/<group>/<app>) carries
+        # its own argocd.yaml. k8s/apps/**/argocd.yaml matches under both the
+        # legacy (globbing-greedy) and the new doublestar globbing modes.
+        files:
+          - path: "k8s/apps/**/argocd.yaml"
 
   # This sync policy pertains to the ApplicationSet, not to the Applications it creates.
   syncPolicy:
@@ -87,21 +34,20 @@ spec:
         argocd-diff-preview/watch-pattern: "{{ .path.path }}/.*"
     spec:
       project: default
-      source:
-        repoURL: https://github.com/fouadchamoun/infrastructure.git
-        targetRevision: main
-        path: "{{ .path.path }}"
+      # Defaults for every app. A per-app argocd.yaml can override any of these
+      # by providing its own `spec:` block (see templatePatch).
+      sources:
+        - repoURL: https://github.com/fouadchamoun/infrastructure.git
+          targetRevision: main
+          path: "{{ .path.path }}"
       destination:
         server: "https://kubernetes.default.svc"
-        namespace: "{{ .values.namespace }}"
+        namespace: "{{ .path.basenameNormalized }}"
       syncPolicy:
         automated:
           prune: true
           allowEmpty: false
           selfHeal: false
-        managedNamespaceMetadata:
-          labels: # The labels to set on the application namespace
-            pod-security.kubernetes.io/enforce: privileged
         syncOptions:
           - CreateNamespace=true
           - ApplyOutOfSyncOnly=true
@@ -109,8 +55,9 @@ spec:
           - ServerSideApply=true
           - FailOnSharedResource=true
 
+  # Merges the optional `spec:` block of a per-app argocd.yaml on top of the template's spec above
   templatePatch: |
-    {{- if .extraPatch }}
-    {{- .extraPatch | toYaml }}
+    {{- if dig "spec" false . }}
+    spec:
+      {{- toYaml .spec | nindent 4 }}
     {{- end }}
-    

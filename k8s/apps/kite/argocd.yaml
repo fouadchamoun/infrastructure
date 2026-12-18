@@ -1,0 +1,5 @@
+# +argocd:skip-file-rendering
+# Per-app Argo CD configuration for the git-directories ApplicationSet.
+spec:
+  destination:
+    namespace: kite-system
