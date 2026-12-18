@@ -14,7 +14,7 @@ spec:
     namespace: traefik
   sources:
     - repoURL: https://github.com/kubernetes-sigs/gateway-api.git
-      targetRevision: v1.7.0
+      targetRevision: v1.7.1
       path: config/crd/standard
     - repoURL: https://traefik.github.io/charts
       chart: traefik
