@@ -1,0 +1,76 @@
+TZ: "Europe/Paris"
+
+image:
+  repository: ghcr.io/asciimoo/nogon
+  tag: v0.22.0
+
+securityContext:
+  container:
+    runAsUser: 65532
+    runAsGroup: 65532
+    # Nogon writes config.web.yml, the index, and db.sqlite3 under /nogon/data.
+    readOnlyRootFilesystem: false
+  pod:
+    fsGroup: 65532
+    fsGroupChangePolicy: OnRootMismatch
+
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            # Data dir: all app state (db, index, rules, config.web.yml) lives here
+            NOGON_DATA_DIR: /nogon/data
+            NOGON__SERVER__ADDRESS: 0.0.0.0:4433
+            NOGON__SERVER__BASE_URL: https://nogon.homelab.fouad.dev
+
+            # Multi-user mode, enforced via PocketID OIDC only (no local passwords).
+            # Personal access tokens still work for API/CLI clients.
+            NOGON__APP__USER_HANDLING: "true"
+            NOGON__SERVER__OAUTH_ONLY: "true"
+
+            # PocketID only includes the "groups" claim when this scope is requested
+            NOGON__SERVER__OAUTH__OIDC__SCOPES: groups
+            # Identify accounts by stable OIDC subject, not mutable email
+            NOGON__SERVER__OAUTH__OIDC__IDENTITY_CLAIM: sub
+            # Members of the PocketID "admins" group become Nogon admins on login.
+            # First login auto-creates the account AND grants admin.
+            NOGON__SERVER__OAUTH__OIDC__GROUPS_CLAIM: groups
+            NOGON__SERVER__OAUTH__OIDC__ADMIN_GROUPS: admins
+
+          envFrom:
+            - secretRef:
+                expandObjectName: false
+                name: "nogon-oidc-credentials"
+
+          probes:
+            readiness:
+              enabled: true
+              port: 4433
+              path: /health
+            startup:
+              enabled: false
+            liveness:
+              enabled: false
+
+service:
+  main:
+    ports:
+      main:
+        protocol: http
+        port: 4433
+
+ingress:
+  main:
+    enabled: true
+    hosts:
+      - host: nogon.homelab.fouad.dev
+
+persistence:
+  data:
+    enabled: true
+    type: pvc
+    storageClass: longhorn
+    mountPath: "/nogon/data"
+    size: 10Gi

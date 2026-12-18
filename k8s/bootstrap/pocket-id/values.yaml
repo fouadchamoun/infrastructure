@@ -189,3 +189,25 @@ pocket-id-instance:
             reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "kite-system"
             reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
             reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "kite-system"
+
+    - name: nogon
+      spec:
+        notes: Nogon search engine
+        launchUrl: https://nogon.homelab.fouad.dev
+        callbackUrls:
+          - https://nogon.homelab.fouad.dev/api/oauth/callback?provider=oidc
+        pkceEnabled: true
+        allowedUserGroups:
+          - name: admins
+        secret:
+          # Secret data keys use the Nogon env-var names so the reflected secret
+          # can be consumed as-is via envFrom (nogon reads NOGON__* only).
+          keys:
+            clientID: NOGON__SERVER__OAUTH__OIDC__CLIENT_ID
+            clientSecret: NOGON__SERVER__OAUTH__OIDC__CLIENT_SECRET
+            discoveryUrl: NOGON__SERVER__OAUTH__OIDC__CONFIGURATION_URL
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "nogon"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "nogon"
