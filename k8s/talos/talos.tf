@@ -129,7 +129,6 @@ resource "talos_machine_configuration_apply" "controlplane" {
     templatefile("${path.module}/assets/sysctl-config.yaml.tftpl", {}),
     templatefile("${path.module}/assets/kubelet-config.yaml.tftpl", {}),
     templatefile("${path.module}/assets/resolver-config.yaml.tftpl", {}),
-    templatefile("${path.module}/assets/static-host-config.yaml.tftpl", {}),
     templatefile("${path.module}/assets/cri-customization-config.yaml.tftpl", {}),
     templatefile("${path.module}/assets/user-volume-config.yaml.tftpl", {}),
     templatefile("${path.module}/assets/filesystem-trim-config.yaml.tftpl", {}),

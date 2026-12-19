@@ -15,10 +15,6 @@ workload:
     backoffLimit: 0
     ttlSecondsAfterFinished: 86400 # 24h
     podSpec:
-      dnsConfig:
-        options:
-          - name: ndots
-            value: "2"
       containers:
         main:
           args: [ "--run", "--read-only-config" ]

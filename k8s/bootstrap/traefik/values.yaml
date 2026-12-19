@@ -32,7 +32,6 @@ service:
     type: LoadBalancer
     # loadBalancerIP: "192.168.200.80"
     loadBalancerClass: tailscale
-    clusterIP: 10.99.167.37
 
 deployment:
   enabled: true

@@ -5,6 +5,6 @@ metadata:
   name: hass
 spec:
   type: ExternalName
-  externalName: hass.home # defined in Talos StaticHostConfig
+  externalName: hass.home # defined in CoreDNS config
   ports:
     - port: 8123
