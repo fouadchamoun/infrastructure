@@ -1,3 +1,7 @@
 # +argocd:skip-file-rendering
 # Per-app Argo CD configuration for the git-directories ApplicationSet.
-# Empty (defaults): single source, namespace inferred from the app path.
+syncPolicy:
+  managedNamespaceMetadata:
+    labels: # The labels to set on the application namespace
+      pod-security.kubernetes.io/enforce: privileged
+      
