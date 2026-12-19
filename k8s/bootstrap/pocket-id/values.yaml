@@ -200,8 +200,6 @@ pocket-id-instance:
         allowedUserGroups:
           - name: admins
         secret:
-          # Secret data keys use the Nogon env-var names so the reflected secret
-          # can be consumed as-is via envFrom (nogon reads NOGON__* only).
           keys:
             clientID: NOGON__SERVER__OAUTH__OIDC__CLIENT_ID
             clientSecret: NOGON__SERVER__OAUTH__OIDC__CLIENT_SECRET
@@ -211,3 +209,23 @@ pocket-id-instance:
             reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "nogon"
             reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
             reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "nogon"
+
+    - name: wealthfolio
+      spec:
+        notes: Wealthfolio personal finance tracker
+        launchUrl: https://wealthfolio.homelab.fouad.dev
+        callbackUrls:
+          - https://wealthfolio.homelab.fouad.dev/api/v1/auth/oidc/callback
+        pkceEnabled: true
+        allowedUserGroups:
+          - name: admins
+        secret:
+          keys:
+            clientID: WF_OIDC_CLIENT_ID
+            clientSecret: WF_OIDC_CLIENT_SECRET
+            issuerUrl: WF_OIDC_ISSUER_URL
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "wealthfolio"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "wealthfolio"
