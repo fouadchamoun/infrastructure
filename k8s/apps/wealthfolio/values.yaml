@@ -1,0 +1,98 @@
+TZ: "Europe/Paris"
+
+image:
+  repository: ghcr.io/wealthfolio/wealthfolio
+  tag: 3.14.0
+
+securityContext:
+  container:
+    # Wealthfolio 3.4.0+ runs as UID 1000 (not root)
+    runAsUser: 1000
+    runAsGroup: 1000
+    # SQLite DB + app state under /data
+    readOnlyRootFilesystem: false
+  pod:
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            WF_LISTEN_ADDR: 0.0.0.0:8088
+            WF_DB_PATH: /data/wealthfolio.db
+            WF_CORS_ALLOW_ORIGINS: https://wealthfolio.homelab.fouad.dev
+            WF_OIDC_REDIRECT_URL: https://wealthfolio.homelab.fouad.dev/api/v1/auth/oidc/callback
+            WF_OIDC_ALLOW_ANY: "true"
+            WF_SECRET_KEY:
+              secretKeyRef:
+                expandObjectName: false
+                name: "wealthfolio-credentials"
+                key: WF_SECRET_KEY
+
+          envFrom:
+            - secretRef:
+                expandObjectName: false
+                name: "wealthfolio-oidc-credentials"
+
+          probes:
+            readiness:
+              enabled: true
+              port: 8088
+              path: /api/v1/healthz
+            startup:
+              enabled: false
+            liveness:
+              enabled: false
+
+service:
+  main:
+    ports:
+      main:
+        protocol: http
+        port: 8088
+
+ingress:
+  main:
+    enabled: true
+    hosts:
+      - host: wealthfolio.homelab.fouad.dev
+
+persistence:
+  data:
+    enabled: true
+    type: pvc
+    storageClass: longhorn
+    mountPath: /data
+    size: 10Gi
+
+extraTpl:
+- |
+  apiVersion: generators.external-secrets.io/v1alpha1
+  kind: Password
+  metadata:
+    name: wealthfolio-secret-key
+  spec:
+    # 32 bytes hex = 64 chars, suitable for WF_SECRET_KEY
+    length: 32
+    encoding: base64
+    secretKeys:
+      - "WF_SECRET_KEY"
+
+- |
+  apiVersion: external-secrets.io/v1
+  kind: ExternalSecret
+  metadata:
+    name: wealthfolio-credentials
+  spec:
+    refreshPolicy: CreatedOnce
+    target:
+      name: wealthfolio-credentials
+    dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: wealthfolio-secret-key
