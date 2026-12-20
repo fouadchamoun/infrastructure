@@ -7,5 +7,5 @@ version: 0.1.0
 dependencies:
   - name: sonarr
     repository: oci://oci.trueforge.org/truecharts
-    version: 29.2.0
+    version: 29.2.1
     alias: sonarr-4k
