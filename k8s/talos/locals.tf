@@ -4,7 +4,7 @@ locals {
   cluster_vip       = "192.168.200.70"
 
   # renovate: datasource=github-releases depName=siderolabs/talos
-  talos_version = "v1.14.7"
+  talos_version = "v1.14.8"
   # renovate: datasource=github-releases depName=kubernetes/kubernetes
   kubernetes_version = "v1.37.4"
 
