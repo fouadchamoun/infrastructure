@@ -334,8 +334,7 @@ spec:
                     podProtections:
                       defaultDisabled:
                       - "PodsWithLocalStorage"
-                      extraEnabled:
-                      - "PodsWithPVC"
+                      extraEnabled: []
                 
                 - name: RemovePodsViolatingNodeAffinity
                   args:
