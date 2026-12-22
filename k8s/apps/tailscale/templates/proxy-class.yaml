@@ -5,6 +5,9 @@ metadata:
 spec:
   statefulSet:
     pod:
+      annotations:
+        # Never evict tailscale proxy pods via descheduler.
+        descheduler.alpha.kubernetes.io/prefer-no-eviction: "true"
       labels:
         tailscale: ha-affinity
       affinity:

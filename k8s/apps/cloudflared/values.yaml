@@ -9,6 +9,9 @@ cloudflared:
         maxSurge: 0
       
       podSpec:
+        annotations:
+          # Never evict cloudflared pods via descheduler.
+          descheduler.alpha.kubernetes.io/prefer-no-eviction: "true"
         containers:
           main:
             env:

@@ -9,6 +9,10 @@ containerMode:
   type: "dind"
 
 template:
+  metadata:
+    annotations:
+      # Never evict arc runner pods via descheduler.
+      descheduler.alpha.kubernetes.io/prefer-no-eviction: "true"
   spec:
     topologySpreadConstraints:
       - maxSkew: 1

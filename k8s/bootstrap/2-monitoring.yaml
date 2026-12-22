@@ -325,6 +325,10 @@ spec:
               pluginConfig:
                 - name: DefaultEvictor
                   args:
+                    ## Respect the descheduler.alpha.kubernetes.io/prefer-no-eviction
+                    ## annotation as a hard opt-out (never evict). Used to protect
+                    ## traefik, cloudflared, arc-runners and tailscale proxy pods.
+                    noEvictionPolicy: "Mandatory"
                     podProtections:
                       defaultDisabled:
                       - "PodsWithLocalStorage"

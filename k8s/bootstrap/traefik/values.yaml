@@ -37,6 +37,9 @@ deployment:
   enabled: true
   kind: Deployment
   replicas: 3
+  podAnnotations:
+    # Never evict traefik pods via descheduler.
+    descheduler.alpha.kubernetes.io/prefer-no-eviction: "true"
 
 updateStrategy:
   type: RollingUpdate
