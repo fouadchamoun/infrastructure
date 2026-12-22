@@ -54,6 +54,7 @@ resource "argocd_project" "cluster_bootstrap" {
       "ghcr.io/deliveryhero/helm-charts",
       "https://kubernetes-sigs.github.io/descheduler",
       "https://kubernetes-sigs.github.io/metrics-server",
+      "https://kubernetes.github.io/autoscaler",
       "https://cloudnative-pg.github.io/charts",
       "ghcr.io/home-operations/charts",
       "ghcr.io/emberstack/helm-charts",
