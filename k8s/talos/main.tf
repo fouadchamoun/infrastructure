@@ -25,7 +25,7 @@ terraform {
     }
     scaleway = {
       source = "scaleway/scaleway"
-      version = "2.94.1"
+      version = "2.95.0"
     }
   }
 }
