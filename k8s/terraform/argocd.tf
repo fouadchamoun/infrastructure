@@ -56,6 +56,7 @@ resource "argocd_project" "cluster_bootstrap" {
       "https://kubernetes-sigs.github.io/metrics-server",
       "https://kubernetes.github.io/autoscaler",
       "https://cloudnative-pg.github.io/charts",
+      "https://charts.fairwinds.com/stable",
       "ghcr.io/home-operations/charts",
       "ghcr.io/emberstack/helm-charts",
       "ghcr.io/actions/actions-runner-controller-charts",
@@ -115,6 +116,10 @@ resource "argocd_project" "cluster_bootstrap" {
     destination {
       server    = "https://kubernetes.default.svc"
       namespace = "monitoring"
+    }
+    destination {
+      server    = "https://kubernetes.default.svc"
+      namespace = "goldilocks"
     }
     destination {
       server    = "https://kubernetes.default.svc"

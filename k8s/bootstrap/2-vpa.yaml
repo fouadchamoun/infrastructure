@@ -39,3 +39,49 @@ spec:
       - PruneLast=true
       - ServerSideApply=true
       - FailOnSharedResource=true
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: goldilocks
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: cluster-bootstrap
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: goldilocks
+  sources:
+  - repoURL: https://charts.fairwinds.com/stable
+    chart: goldilocks
+    targetRevision: 11.3.3
+    helm:
+      valuesObject:
+        controller:
+          flags:
+            on-by-default: true
+        dashboard:
+          flags:
+            on-by-default: true
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            hosts:
+              - host: goldilocks.homelab.fouad.dev
+                paths:
+                  - path: /
+                    type: ImplementationSpecific
+
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: false
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - ServerSideApply=true
+      - FailOnSharedResource=true
