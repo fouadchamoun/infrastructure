@@ -312,12 +312,12 @@ spec:
     targetRevision: 0.37.0
     helm:
       valuesObject:
-        successfulJobsHistoryLimit: 30
+        successfulJobsHistoryLimit: 10
         timeZone: Europe/Paris
         deschedulerPolicy:
           # evictionFailureEventNotification: true
-          # metricsProviders:
-          # - source: Prometheus
+          metricsProviders:
+            - source: KubernetesMetrics
           # prometheus:
           #   url: http://kube-prometheus-stack-prometheus.monitoring:9090
           profiles:
@@ -326,8 +326,10 @@ spec:
                 - name: DefaultEvictor
                   args:
                     podProtections:
-                      defaultDisabled: []
-                      extraEnabled: []
+                      defaultDisabled:
+                      - "PodsWithLocalStorage"
+                      extraEnabled:
+                      - "PodsWithPVC"
                 
                 - name: RemovePodsViolatingNodeAffinity
                   args:
@@ -351,17 +353,58 @@ spec:
                 - name: RemovePodsViolatingNodeTaints
                 - name: RemovePodsViolatingInterPodAntiAffinity
                 - name: RemovePodsViolatingTopologySpreadConstraint
+
+                - name: "LowNodeUtilization"
+                  args:
+                    thresholds:
+                      "memory": 30
+                    targetThresholds:
+                      "memory": 60
               plugins:
                 balance:
                   enabled:
                     - RemoveDuplicates
                     - RemovePodsViolatingTopologySpreadConstraint
+                    - LowNodeUtilization
                 deschedule:
                   enabled:
                     - RemoveFailedPods
                     - RemovePodsViolatingNodeTaints
                     - RemovePodsViolatingNodeAffinity
                     - RemovePodsViolatingInterPodAntiAffinity
+
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: false
+      selfHeal: false
+    syncOptions:
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - ServerSideApply=true
+      - FailOnSharedResource=true
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: metrics-server
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: cluster-bootstrap
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  sources:
+  - repoURL: https://kubernetes-sigs.github.io/metrics-server
+    chart: metrics-server
+    targetRevision: 3.14.0
+    helm:
+      valuesObject:
+        replicas: 1
+        args: ["--kubelet-insecure-tls"]
 
   syncPolicy:
     automated:
