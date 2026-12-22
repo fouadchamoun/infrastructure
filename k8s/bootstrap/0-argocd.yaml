@@ -65,13 +65,13 @@ spec:
                 reflector.v1.k8s.emberstack.com/reflects: "pocket-id/argo-cd-oidc-credentials"
             type: Opaque
         controller:
-          replicas: 3
+          replicas: 1
         repoServer:
-          replicas: 3
+          replicas: 1
         applicationSet:
-          replicas: 3
+          replicas: 1
         server:
-          replicas: 3
+          replicas: 1
           ingress:
             enabled: true
             ingressClassName: traefik
