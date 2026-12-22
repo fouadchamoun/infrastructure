@@ -250,6 +250,8 @@ spec:
     managedNamespaceMetadata:
       labels: # The labels to set on the application namespace
         pod-security.kubernetes.io/enforce: privileged
+        # Exclude the whole namespace from descheduler eviction (see namespaceLabelSelector in 2-monitoring.yaml).
+        descheduler-protected: "true"
     automated:
       prune: true
       allowEmpty: false

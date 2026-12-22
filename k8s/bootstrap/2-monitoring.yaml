@@ -325,6 +325,12 @@ spec:
               pluginConfig:
                 - name: DefaultEvictor
                   args:
+                    ## Exclude entire namespaces from descheduler eviction. Any
+                    ## namespace labeled `descheduler-protected: "true"` is never considered for eviction.
+                    namespaceLabelSelector:
+                      matchExpressions:
+                        - key: descheduler-protected
+                          operator: DoesNotExist
                     podProtections:
                       defaultDisabled:
                       - "PodsWithLocalStorage"

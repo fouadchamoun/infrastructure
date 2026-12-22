@@ -1,6 +1,9 @@
 # +argocd:skip-file-rendering
 # Per-app Argo CD configuration for the git-directories ApplicationSet.
-syncPolicy:
-  managedNamespaceMetadata:
-    labels: # The labels to set on the application namespace
-      pod-security.kubernetes.io/enforce: privileged
+spec:
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels: # The labels to set on the application namespace
+        pod-security.kubernetes.io/enforce: privileged
+        # Exclude the whole namespace from descheduler eviction (see namespaceLabelSelector in 2-monitoring.yaml).
+        descheduler-protected: "true"
