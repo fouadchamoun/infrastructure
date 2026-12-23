@@ -66,13 +66,13 @@ persistence:
     expandObjectName: false
     mountPath: /config/libraries
 
-# resources:
-#   requests:
-#     cpu: 100m
-#     memory: 125Mi
-#   limits:
-#     cpu: 500m
-#     memory: 256Mi
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 2000m
+    memory: 1536Mi
 
 externalSecret:
   secrets:

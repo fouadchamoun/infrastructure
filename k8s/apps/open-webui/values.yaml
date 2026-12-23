@@ -9,6 +9,14 @@ open-webui:
     redis:
       enabled: false
 
+  resources:
+    requests:
+      cpu: 50m
+      memory: 1250Mi
+    limits:
+      cpu: 1000m
+      memory: 3072Mi
+
   ingress:
     enabled: true
     class: traefik

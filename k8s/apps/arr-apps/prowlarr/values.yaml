@@ -28,3 +28,11 @@ prowlarr:
   metrics:
     main:
       enabled: false
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 320Mi
+    limits:
+      cpu: 1000m
+      memory: 768Mi
