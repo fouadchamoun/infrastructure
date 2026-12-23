@@ -69,6 +69,14 @@ persistence:
     mountPath: /data
     size: 10Gi
 
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
 extraTpl:
 - |
   apiVersion: generators.external-secrets.io/v1alpha1

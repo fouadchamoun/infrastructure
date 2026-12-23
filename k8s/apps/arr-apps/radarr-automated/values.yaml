@@ -49,6 +49,14 @@ radarr-automated:
     main:
       enabled: false
 
+  resources:
+    requests:
+      cpu: 50m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1536Mi
+
   externalSecret:
     radarr-automated:
       enabled: true

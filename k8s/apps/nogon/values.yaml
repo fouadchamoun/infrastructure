@@ -74,3 +74,11 @@ persistence:
     storageClass: longhorn
     mountPath: "/nogon/data"
     size: 10Gi
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

@@ -52,6 +52,14 @@ sonarr-4k:
     main:
       enabled: false
 
+  resources:
+    requests:
+      cpu: 50m
+      memory: 320Mi
+    limits:
+      cpu: 1000m
+      memory: 768Mi
+
   externalSecret:
     sonarr-4k:
       enabled: true

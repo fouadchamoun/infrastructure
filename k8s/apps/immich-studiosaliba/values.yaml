@@ -11,6 +11,37 @@ immich:
           enablePodMonitor: true
     valkey:
       enabled: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+
+  workload:
+    main:
+      podSpec:
+        containers:
+          main:
+            resources:
+              requests:
+                cpu: 50m
+                memory: 512Mi
+              limits:
+                cpu: 1000m
+                memory: 1536Mi
+    microservices:
+      podSpec:
+        containers:
+          microservices:
+            resources:
+              requests:
+                cpu: 50m
+                memory: 640Mi
+              limits:
+                cpu: 1000m
+                memory: 1536Mi
 
   ingress:
     main:

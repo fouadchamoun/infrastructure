@@ -52,6 +52,14 @@ radarr-4k:
     main:
       enabled: false
 
+  resources:
+    requests:
+      cpu: 50m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1536Mi
+
   externalSecret:
     radarr-4k:
       enabled: true

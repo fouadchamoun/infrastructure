@@ -63,6 +63,14 @@ persistence:
     mountPath: "/app/data"
     size: 10Gi
 
+resources:
+  requests:
+    cpu: 50m
+    memory: 448Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
 externalSecret:
   credentials:
     enabled: true
@@ -78,6 +86,14 @@ surrealdb:
   replicaCount: 1
   strategy:
     type: Recreate
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 384Mi
+    limits:
+      cpu: 500m
+      memory: 1024Mi
 
   persistence:
     enabled: true

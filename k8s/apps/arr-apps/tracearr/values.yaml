@@ -10,6 +10,13 @@ tracearr:
     enabled: true
     size: 5Gi
     storageClass: longhorn
+  resources:
+    requests:
+      cpu: 50m
+      memory: 448Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
 secrets:
   autoGenerate: false
   existingSecret: tracearr
@@ -17,10 +24,24 @@ timescale:
   persistence:
     size: 50Gi
     storageClass: longhorn
+  resources:
+    requests:
+      cpu: 50m
+      memory: 896Mi
+    limits:
+      cpu: 1000m
+      memory: 2Gi
 redis:
   persistence:
     size: 2Gi
     storageClass: longhorn
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
 ingress:
   enabled: true
   className: traefik

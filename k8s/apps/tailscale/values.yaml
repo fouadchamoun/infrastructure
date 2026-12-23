@@ -1,6 +1,15 @@
 tailscale-operator:
   installCRDs: true
 
+  operatorConfig:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
   ingressClass:
     enabled: true
     name: "tailscale"

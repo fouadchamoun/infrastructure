@@ -36,11 +36,11 @@ cloudflared:
       
   resources:
     requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
       cpu: 500m
       memory: 512Mi
-    limits:
-      cpu: 4000m
-      memory: 1024Mi
 
   service:
     metrics:

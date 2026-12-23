@@ -12,8 +12,8 @@ seerr-chart:
         argocd.argoproj.io/sync-wave: "-1"
   resources:
     requests:
-      cpu: 500m
-      memory: 512Mi
+      cpu: 50m
+      memory: 384Mi
     limits:
-      cpu: 4000m
-      memory: 1024Mi
+      cpu: 1000m
+      memory: 1Gi

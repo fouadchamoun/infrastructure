@@ -21,3 +21,11 @@ bazarr:
   secret:
     env-secrets:
       enabled: false
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 544Mi
+    limits:
+      cpu: 1000m
+      memory: 1536Mi
