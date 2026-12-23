@@ -2,7 +2,7 @@ TZ: "Europe/Paris"
 
 image:
   repository: ghcr.io/wealthfolio/wealthfolio
-  tag: 3.14.0
+  tag: 3.14.1
 
 securityContext:
   container:
