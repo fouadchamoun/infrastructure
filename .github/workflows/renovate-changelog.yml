@@ -39,7 +39,7 @@ jobs:
           GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
           SCALEWAY_API_KEY: ${{ secrets.SCALEWAY_API_KEY }}
         run: |
-          opencode run --standalone --model scaleway/deepseek-v4.1-flash-1017 <<'EOF'
+          opencode run --standalone --model scaleway/deepseek-v4.1-flash-1214 <<'EOF'
           # Role
           You are analyzing Renovate Pull Request #${{ github.event.pull_request.number }} on ${{ github.repository }}
           to surface the upstream Docker image changes that ride along with a Helm chart update,
