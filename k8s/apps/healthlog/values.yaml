@@ -54,6 +54,26 @@ workload:
                 name: "healthlog-credentials"
                 key: API_TOKEN_HMAC_KEY
 
+            # SSO-only sign-in: password/passkey routes return 403 server-side.
+            # Self-disables if the provider vars below are ever missing, so a
+            # half-configured provider cannot lock everyone out. Break-glass:
+            # unset it and password/passkey login returns (upstream
+            # docs/self-hosting/sso.md). The native phone apps sign in via the
+            # SSO handoff callback registered in Pocket ID.
+            OIDC_ONLY: "true"
+
+          # OIDC provider (Pocket ID, https://auth.homelab.fouad.dev): client
+          # registered in k8s/bootstrap/pocket-id/values.yaml; the operator
+          # generates healthlog-oidc-credentials in the pocket-id namespace and
+          # Reflector mirrors it here with keys named exactly as the app env
+          # vars (OIDC_ISSUER_URL / OIDC_CLIENT_ID / OIDC_CLIENT_SECRET).
+          # Scopes default to "openid email profile" upstream; the callback
+          # route is /api/auth/oidc/callback.
+          envFrom:
+            - secretRef:
+                expandObjectName: false
+                name: "healthlog-oidc-credentials"
+
           # /api/health answers 503 ("starting") until the pg-boss worker is up
           # and does a SELECT 1, so it gates routing on a fully booted app.
           # No liveness/startup: restarts during long first-run migrations do
