@@ -20,5 +20,6 @@
   "files.associations": {
     "*.tf": "terraform",
     "*.yaml.tftpl": "yaml"
-  }
+  },
+  "sops.defaults.ageKeyFile": "/Users/fchamoun/age-yubikey-identity-cd76b455.txt"
 }
