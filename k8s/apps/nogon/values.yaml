@@ -2,7 +2,7 @@ TZ: "Europe/Paris"
 
 image:
   repository: ghcr.io/asciimoo/nogon
-  tag: v0.22.0
+  tag: v0.23.0
 
 securityContext:
   container:

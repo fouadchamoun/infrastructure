@@ -1,6 +1,9 @@
 [settings]
 experimental = true
 
+[env]
+SOPS_AGE_KEY_FILE="$HOME/age-yubikey-identity-cd76b455.txt"
+
 [secrets.fnox]
 
 [tasks.init]
