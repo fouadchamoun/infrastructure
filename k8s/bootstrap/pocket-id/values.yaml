@@ -88,6 +88,20 @@ pocket-id-instance:
       userManagement:
         allowUserSignups: disabled
         allowOwnAccountEdit: false
+        emailsVerified: true
+      emailNotifications:
+        verificationMode: optional
+      smtp:
+        host: "in-v3.mailjet.com"
+        port: 587
+        tls: "starttls"
+        from: "auth@fouad.dev"
+        user: "4d879356d4b4c43dbd91b37b4b874c35"
+        password: # optional, supports value or valueFrom
+          valueFrom:
+            secretKeyRef:
+              name: pocket-id-smtp
+              key: password
       webauthn:
         userVerification: required
         allowSyncedPasskeys: true
