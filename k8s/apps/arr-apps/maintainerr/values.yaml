@@ -26,7 +26,7 @@ maintainerr:
   resources:
     requests:
       cpu: 50m
-      memory: 512Mi
+      memory: 544Mi
     limits:
       cpu: 1000m
       memory: 1536Mi

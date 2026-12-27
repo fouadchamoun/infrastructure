@@ -27,7 +27,7 @@ timescale:
   resources:
     requests:
       cpu: 50m
-      memory: 896Mi
+      memory: 1056Mi
     limits:
       cpu: 1000m
       memory: 2Gi
