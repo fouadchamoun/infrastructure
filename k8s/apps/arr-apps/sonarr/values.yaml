@@ -52,7 +52,7 @@ sonarr:
   resources:
     requests:
       cpu: 50m
-      memory: 320Mi
+      memory: 400Mi
     limits:
       cpu: 1000m
       memory: 768Mi

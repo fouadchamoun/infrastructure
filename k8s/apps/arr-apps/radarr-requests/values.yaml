@@ -52,10 +52,10 @@ radarr-requests:
   resources:
     requests:
       cpu: 50m
-      memory: 320Mi
+      memory: 640Mi
     limits:
       cpu: 1000m
-      memory: 768Mi
+      memory: 1Gi
 
   externalSecret:
     radarr-requests:

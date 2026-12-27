@@ -12,7 +12,7 @@ open-webui:
   resources:
     requests:
       cpu: 50m
-      memory: 1250Mi
+      memory: 1024Mi
     limits:
       cpu: 1000m
       memory: 3072Mi

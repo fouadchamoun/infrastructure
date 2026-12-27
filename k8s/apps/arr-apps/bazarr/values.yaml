@@ -25,7 +25,7 @@ bazarr:
   resources:
     requests:
       cpu: 50m
-      memory: 544Mi
+      memory: 576Mi
     limits:
       cpu: 1000m
       memory: 1536Mi
