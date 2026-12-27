@@ -1,0 +1,177 @@
+TZ: "Europe/Paris"
+
+global:
+  fallbackDefaults:
+    # CNPG data PVC (the app PVC below sets it explicitly too)
+    storageClass: longhorn
+
+image:
+  repository: ghcr.io/mbombeck/healthlog
+  tag: v1.50.3
+
+securityContext:
+  container:
+    # HealthLog image runs as the unprivileged `nextjs` user (uid/gid 1001).
+    runAsUser: 1001
+    runAsGroup: 1001
+    # The app writes a Next.js runtime cache, so the root filesystem stays writable.
+    readOnlyRootFilesystem: false
+  pod:
+    fsGroup: 1001
+    fsGroupChangePolicy: OnRootMismatch
+
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            NODE_ENV: production
+            # Public address, behind Traefik with the wildcard fouad.dev certificate.
+            NEXT_PUBLIC_APP_URL: https://healthlog.homelab.fouad.dev
+            APP_URL: https://healthlog.homelab.fouad.dev
+            # Prisma pool sizing via env (DATABASE_URL from the CNPG creds secret
+            # carries no query params; the app reads the budget from here).
+            DB_CONNECTION_LIMIT: "20"
+            DB_POOL_TIMEOUT: "20"
+            # Full connection URL, composed by the common chart from the
+            # postgresql dependency (user:pass@host:5432/healthlog). No
+            # ?schema= needed: Prisma defaults to the public schema.
+            DATABASE_URL:
+              secretKeyRef:
+                expandObjectName: false
+                name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                key: url
+
+            ENCRYPTION_KEY:
+              secretKeyRef:
+                expandObjectName: false
+                name: "healthlog-credentials"
+                key: ENCRYPTION_KEY
+            API_TOKEN_HMAC_KEY:
+              secretKeyRef:
+                expandObjectName: false
+                name: "healthlog-credentials"
+                key: API_TOKEN_HMAC_KEY
+
+          # /api/health answers 503 ("starting") until the pg-boss worker is up
+          # and does a SELECT 1, so it gates routing on a fully booted app.
+          # No liveness/startup: restarts during long first-run migrations do
+          # more harm than good (same posture as wealthfolio).
+          probes:
+            readiness:
+              enabled: true
+              port: 3000
+              path: /api/health
+            startup:
+              enabled: false
+            liveness:
+              enabled: false
+
+service:
+  main:
+    ports:
+      main:
+        protocol: http
+        port: 3000
+
+ingress:
+  main:
+    enabled: true
+    hosts:
+      - host: healthlog.homelab.fouad.dev
+
+persistence:
+  # Nightly pg_dump + pre-migration dumps (the app's disaster-recovery copies,
+  # DB_BACKUP_KEEP=7). Without a writable DB_BACKUP_DIR the app takes none.
+  backups:
+    enabled: true
+    type: pvc
+    storageClass: longhorn
+    mountPath: /var/lib/healthlog/backups
+    size: 5Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 1
+    # 1536Mi is the upstream-supported floor for HEALTHLOG_PROCESS_TYPE=all
+    # (web + worker in one process; Node sizes its heap from the limit).
+    memory: 1536Mi
+
+extraTpl:
+  # Random keys for HealthLog: ENCRYPTION_KEY (AES-256-GCM at rest) and
+  # API_TOKEN_HMAC_KEY (bearer-token hashing). length 32 + hex encoding
+  # yields exactly the 64-hex-char format the entrypoint validates.
+  # ESO v3 persists generator state, so these are stable across restarts.
+  - |
+    apiVersion: generators.external-secrets.io/v1alpha1
+    kind: Password
+    metadata:
+      name: healthlog-keys
+    spec:
+      length: 32
+      encoding: hex
+      secretKeys:
+        - ENCRYPTION_KEY
+        - API_TOKEN_HMAC_KEY
+
+  # CreatedOnce: generated once, never rotated. If this secret is ever lost,
+  # encrypted data (notes, documents, stored credentials) is unrecoverable —
+  # back the values up when onboarding prompts for the encryption key.
+  - |
+    apiVersion: external-secrets.io/v1
+    kind: ExternalSecret
+    metadata:
+      name: healthlog-credentials
+    spec:
+      refreshPolicy: CreatedOnce
+      target:
+        name: healthlog-credentials
+      dataFrom:
+        - sourceRef:
+            generatorRef:
+              apiVersion: generators.external-secrets.io/v1alpha1
+              kind: Password
+              name: healthlog-keys
+
+dependencies:
+  postgresql:
+    enabled: true
+    depconfig:
+      postgresqlUsername: healthlog
+      postgresqlDatabase: healthlog
+    operator:
+      type: postgres
+      # Operator 1.31.0 supports PG 18; TrueCharts maps it to
+      # ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie.
+      pgVersion: 18
+      monitoring:
+        enablePodMonitor: true
+      cluster:
+        instances: 1
+        # Single instance: no PodDisruptionBudget, PVC survives node drains
+        # (storage durability comes from Longhorn replication).
+        singleNode: true
+        initdb:
+          postInitApplicationSQL:
+            # Lets the entrypoint create its least-privilege app role
+            # (healthlog_app_<db>_<hash>); without it the app fail-opens to
+            # running as the owner, which works but is noisier.
+            - ALTER USER healthlog WITH CREATEROLE;
+        storage:
+          size: 10Gi
+        # Explicit: the chart default WAL PVC is 100Gi, absurd for this DB.
+        walStorage:
+          size: 5Gi
+        # Years of measurements are tiny (2.6M readings ≈ 100MB upstream);
+        # 10Gi leaves a ~100x margin including the app's pre-migration dumps.
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 1Gi
