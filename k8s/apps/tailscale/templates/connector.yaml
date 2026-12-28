@@ -6,6 +6,8 @@ metadata:
 spec:
   replicas: 1
   hostname: k8s-subnet-exit
+  tags:
+    - tag:k8s-exit-node
   exitNode: true
   subnetRouter:
     advertiseRoutes:
