@@ -14,9 +14,6 @@ spec:
     server: "https://kubernetes.default.svc"
     namespace: pocket-id
   sources:
-    # - repoURL: https://github.com/aclerici38/pocket-id-operator.git
-    #   targetRevision: v1.0.0
-    #   path: charts/pocket-id-operator/crds
     - repoURL: 'https://github.com/fouadchamoun/infrastructure.git'
       targetRevision: main
       path: k8s/bootstrap/pocket-id/manifests
