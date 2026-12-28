@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/refs/tags/v1.0.0/charts/pocket-id-operator/values.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/refs/tags/v1.3.0/charts/pocket-id-operator/values.schema.json
 # Operator deployment configuration
 operator:
   # Leader election is enabled
@@ -114,6 +114,11 @@ pocket-id-instance:
         admin: true
         userInfoSecretRef:
           name: fouad-user-info
+    - name: lisa
+      spec:
+        admin: true
+        userInfoSecretRef:
+          name: lisa-user-info
 
   # PocketIDUserGroup resources.
   userGroups:
