@@ -128,6 +128,13 @@ pocket-id-instance:
         users:
           userRefs:
             - name: fouad
+    - name: healthlog
+      spec:
+        friendlyName: Healthlog
+        users:
+          userRefs:
+            - name: fouad
+            - name: lisa
 
   # PocketIDOIDCClient resources.
   oidcClients:
@@ -261,7 +268,7 @@ pocket-id-instance:
         # HealthLog always sends PKCE (S256).
         pkceEnabled: true
         allowedUserGroups:
-          - name: admins
+          - name: healthlog
         secret:
           keys:
             clientID: OIDC_CLIENT_ID
