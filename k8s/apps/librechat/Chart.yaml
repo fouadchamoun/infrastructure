@@ -1,0 +1,10 @@
+---
+apiVersion: v2
+type: application
+name: librechat
+version: 0.1.0
+
+dependencies:
+  - name: librechat
+    repository: oci://ghcr.io/librechat-ai/librechat-chart
+    version: 3.2.5

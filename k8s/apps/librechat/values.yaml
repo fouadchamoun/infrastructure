@@ -1,0 +1,77 @@
+librechat:
+  global:
+    librechat:
+      existingSecretName: "librechat-credentials-env"
+      env:
+        - name: OPENID_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: librechat-oidc-credentials
+              key: client_id
+        - name: OPENID_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: librechat-oidc-credentials
+              key: client_secret
+        - name: OPENID_ISSUER
+          valueFrom:
+            secretKeyRef:
+              name: librechat-oidc-credentials
+              key: issuer_url
+  
+  librechat:
+    imageVolume:
+      enabled: true
+      storageClassName: longhorn
+      size: 10G
+    
+    configEnv:
+      # OIDC-only auth via Pocket ID (ai-chat group)
+      ALLOW_EMAIL_LOGIN: "false"
+      ALLOW_REGISTRATION: "false"
+      ALLOW_SOCIAL_LOGIN: "true"
+      ALLOW_SOCIAL_REGISTRATION: "true"
+      DOMAIN_CLIENT: https://ai.homelab.fouad.dev
+      DOMAIN_SERVER: https://ai.homelab.fouad.dev
+      OPENID_SCOPE: "openid profile email"
+      OPENID_CALLBACK_URL: /oauth/openid/callback
+      OPENID_BUTTON_LABEL: Sign in with Pocket ID
+      OPENID_USE_END_SESSION_ENDPOINT: "true"
+      TRUST_PROXY: "1"
+      TZ: "Europe/Paris"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+
+  ingress:
+    enabled: true
+    className: traefik
+    hosts:
+      - host: ai.homelab.fouad.dev
+        paths:
+          - path: /
+            pathType: Prefix
+
+  # Bundled Meilisearch (chat-history search)
+  # Reads MEILI_MASTER_KEY from librechat-credentials-env by default
+  meilisearch:
+    persistence:
+      storageClass: longhorn
+
+  # Bundled MongoDB
+  mongodb:
+    persistence:
+      storageClass: longhorn
+      size: 8Gi
+
+  # Single replica: no need for a shared session store yet.
+  redis:
+    enabled: false
+
+  librechat-rag-api:
+    enabled: false
