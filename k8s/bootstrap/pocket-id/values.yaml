@@ -119,6 +119,11 @@ pocket-id-instance:
         admin: true
         userInfoSecretRef:
           name: lisa-user-info
+    - name: fadi
+      spec:
+        admin: true
+        userInfoSecretRef:
+          name: fadi-user-info
 
   # PocketIDUserGroup resources.
   userGroups:
@@ -135,6 +140,14 @@ pocket-id-instance:
           userRefs:
             - name: fouad
             - name: lisa
+    - name: ai-chat
+      spec:
+        friendlyName: AI Chat
+        users:
+          userRefs:
+            - name: fouad
+            - name: lisa
+            - name: fadi
 
   # PocketIDOIDCClient resources.
   oidcClients:
