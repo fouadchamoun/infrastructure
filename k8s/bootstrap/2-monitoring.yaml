@@ -14,7 +14,7 @@ spec:
   sources:
   - repoURL: ghcr.io/prometheus-community/charts
     chart: kube-prometheus-stack
-    targetRevision: 96.14.1
+    targetRevision: 97.0.3
     helm:
       valuesObject:
         crds:
