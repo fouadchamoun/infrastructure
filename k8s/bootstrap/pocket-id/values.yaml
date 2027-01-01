@@ -116,12 +116,10 @@ pocket-id-instance:
           name: fouad-user-info
     - name: lisa
       spec:
-        admin: true
         userInfoSecretRef:
           name: lisa-user-info
     - name: fadi
       spec:
-        admin: true
         userInfoSecretRef:
           name: fadi-user-info
 
