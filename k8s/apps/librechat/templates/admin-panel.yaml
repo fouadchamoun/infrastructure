@@ -1,0 +1,131 @@
+# LibreChat Admin Panel (https://www.librechat.ai/docs/configuration/admin_panel)
+# The helm chart only renders ADMIN_PANEL_URL; the panel itself is a separate
+# web app, deployed here next to LibreChat. It keeps no data of its own and
+# calls LibreChat's /api/admin endpoints over the in-cluster service.
+# SSO goes through LibreChat (pocket-id callback: /api/admin/oauth/openid/callback).
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: librechat-admin-panel-session-secret
+spec:
+  # SESSION_SECRET must be at least 32 characters
+  length: 32
+  encoding: hex
+  secretKeys:
+    - SESSION_SECRET
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: librechat-admin-panel-session
+spec:
+  # Separate from librechat-credentials-env: that ExternalSecret is CreatedOnce
+  # and would need a full regeneration (rotating CREDS_KEY etc.) to gain a key.
+  refreshPolicy: CreatedOnce
+  target:
+    name: librechat-admin-panel-session
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: librechat-admin-panel-session-secret
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: librechat-admin-panel
+  labels:
+    app.kubernetes.io/name: librechat-admin-panel
+    app.kubernetes.io/part-of: librechat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: librechat-admin-panel
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: librechat-admin-panel
+        app.kubernetes.io/part-of: librechat
+    spec:
+      containers:
+        - name: admin-panel
+          image: registry.librechat.ai/librechat-ai/librechat-admin-panel:1.3.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: librechat-admin-panel-session
+                  key: SESSION_SECRET
+            # Browser-facing LibreChat URL, used for sign-in redirects
+            - name: VITE_API_BASE_URL
+              value: https://ai.homelab.fouad.dev
+            # In-cluster address the panel server calls
+            - name: API_SERVER_URL
+              value: http://librechat-librechat.librechat.svc.cluster.local:3080
+            # Same sign-in posture as LibreChat itself
+            - name: ADMIN_SSO_ONLY
+              value: "true"
+            # Traefik is the one proxy in front; forwards visitor addresses
+            # to LibreChat for sign-in limits and the audit log
+            - name: ADMIN_PANEL_TRUST_PROXY
+              value: "1"
+            - name: TZ
+              value: Europe/Paris
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: librechat-admin-panel
+  labels:
+    app.kubernetes.io/name: librechat-admin-panel
+    app.kubernetes.io/part-of: librechat
+spec:
+  selector:
+    app.kubernetes.io/name: librechat-admin-panel
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: librechat-admin-panel
+  labels:
+    app.kubernetes.io/name: librechat-admin-panel
+    app.kubernetes.io/part-of: librechat
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: librechat-admin.homelab.fouad.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: librechat-admin-panel
+                port:
+                  number: 80

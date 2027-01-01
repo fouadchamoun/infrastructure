@@ -1,0 +1,139 @@
+librechat:
+  global:
+    librechat:
+      existingSecretName: "librechat-credentials-env"
+      env:
+        - name: OPENID_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: librechat-oidc-credentials
+              key: client_id
+        - name: OPENID_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: librechat-oidc-credentials
+              key: client_secret
+        - name: OPENID_ISSUER
+          valueFrom:
+            secretKeyRef:
+              name: librechat-oidc-credentials
+              key: issuer_url
+        # AI provider API keys (Scaleway Generative APIs, Tavily web search, Firecrawl scraper)
+        # Secret keys come straight from the Scaleway secret (dataFrom extract).
+        - name: SCALEWAY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: librechat-api-keys
+              key: scaleway_api_key
+        - name: TAVILY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: librechat-api-keys
+              key: tavily_api_key
+        - name: FIRECRAWL_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: librechat-api-keys
+              key: firecrawl_api_key
+  
+  librechat:
+    imageVolume:
+      enabled: true
+      storageClassName: longhorn
+      size: 10G
+    
+    adminPanelUrl: https://librechat-admin.homelab.fouad.dev
+    
+    configEnv:
+      TRUST_PROXY: "1"
+      TZ: "Europe/Paris"
+      # OIDC-only auth via Pocket ID (ai-chat group)
+      ALLOW_EMAIL_LOGIN: "false"
+      ALLOW_REGISTRATION: "false"
+      ALLOW_SOCIAL_LOGIN: "true"
+      ALLOW_SOCIAL_REGISTRATION: "true"
+      DOMAIN_CLIENT: https://ai.homelab.fouad.dev
+      DOMAIN_SERVER: https://ai.homelab.fouad.dev
+      OPENID_SCOPE: "openid profile email groups"
+      OPENID_CALLBACK_URL: /oauth/openid/callback
+      OPENID_BUTTON_LABEL: Sign in with Pocket ID
+      OPENID_USE_END_SESSION_ENDPOINT: "true"
+      OPENID_ADMIN_ROLE: admins
+      OPENID_ADMIN_ROLE_PARAMETER_PATH: groups
+      OPENID_ADMIN_ROLE_TOKEN_KIND: id
+
+    # Mounted at /app/librechat.yaml by the chart (ConfigMap with checksum annotation,
+    # so pods restart when this changes). Config schema version 1.3.21 = LibreChat v0.9.0.
+    # Scaleway endpoint docs: https://www.librechat.ai/docs/configuration/librechat_yaml/ai_endpoints/scaleway
+    configYamlContent: |
+      version: 1.3.21
+      endpoints:
+        custom:
+          - name: "Scaleway"
+            apiKey: "${SCALEWAY_API_KEY}"
+            baseURL: "https://api.scaleway.ai/v1"
+            models:
+              # Initial selection; fetch pulls the live list from /v1/models
+              # (also includes non-chat models: embeddings, whisper, OCR).
+              default:
+                - "qwen3.8-27b"
+                - "qwen3.6-35b-a3b"
+                - "qwen3.5-397b-a17b"
+              fetch: true
+            titleConvo: true
+            titleModel: "qwen3.8-27b"
+            modelDisplayLabel: "Scaleway"
+      speech:
+        stt:
+          openai:
+            url: "https://api.scaleway.ai/v1/audio/transcriptions"
+            apiKey: "${SCALEWAY_API_KEY}"
+            model: "whisper-large-v3"
+        speechTab:
+          speechToText:
+            engineSTT: "external"
+      webSearch:
+        searchProvider: "tavily"
+        tavilyApiKey: "${TAVILY_API_KEY}"
+        scraperProvider: "firecrawl"
+        firecrawlApiKey: "${FIRECRAWL_API_KEY}"
+        # No Jina/Cohere key provisioned; skip reranking explicitly.
+        rerankerType: "none"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+
+  ingress:
+    enabled: true
+    className: traefik
+    hosts:
+      - host: ai.homelab.fouad.dev
+        paths:
+          - path: /
+            pathType: Prefix
+
+  # Bundled Meilisearch (chat-history search)
+  # Reads MEILI_MASTER_KEY from librechat-credentials-env by default
+  meilisearch:
+    persistence:
+      storageClass: longhorn
+
+  # Bundled MongoDB
+  mongodb:
+    auth:
+      existingSecret: librechat-mongodb-auth
+    persistence:
+      storageClass: longhorn
+      size: 8Gi
+
+  # Single replica: no need for a shared session store yet.
+  redis:
+    enabled: false
+
+  librechat-rag-api:
+    enabled: false

@@ -290,3 +290,20 @@ pocket-id-instance:
             reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "healthlog"
             reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
             reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "healthlog"
+
+    - name: librechat
+      spec:
+        notes: AI chat
+        launchUrl: https://ai.homelab.fouad.dev
+        callbackUrls:
+          - https://ai.homelab.fouad.dev/oauth/openid/callback
+          - https://ai.homelab.fouad.dev/api/admin/oauth/openid/callback
+        pkceEnabled: false
+        allowedUserGroups:
+          - name: ai-chat
+        secret:
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "librechat"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "librechat"
