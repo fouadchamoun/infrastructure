@@ -2,7 +2,7 @@ TZ: "Europe/Paris"
 
 image:
   repository: kometateam/kometa
-  tag: v2.5.5
+  tag: v3.0.0
 
 workload:
   main:
